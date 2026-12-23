@@ -1,1 +1,19 @@
-# voixpong
+# Voix Pong
+
+Pong à deux sur un seul téléphone, contrôlé à la voix : plus aigu, la raquette monte ; plus grave, elle descend.
+
+## Règles
+
+- **Calibrage** : chaque joueur tient une note grave confortable, puis monte d'une octave. Les 12 demi-tons de *sa* voix couvrent toute la hauteur du terrain, donc une voix grave et une voix aiguë ont exactement la même amplitude à parcourir.
+- **Chacun son tour** : un seul micro ne sépare pas de façon fiable deux voix simultanées. Seul le joueur vers qui va la balle (moitié éclairée) contrôle sa raquette ; l'autre se tait.
+- Premier à 5 points. La balle accélère à chaque échange, le service alterne.
+
+## Lancer
+
+Tout est dans `index.html`, sans dépendance ni compilation. Le micro exige `https` (ou `localhost`) :
+
+    python3 -m http.server 8000
+
+puis http://localhost:8000. Sur téléphone, hébergez le fichier en https (GitHub Pages, Netlify…).
+
+L'audio est analysé dans le navigateur ; rien n'est enregistré ni envoyé.

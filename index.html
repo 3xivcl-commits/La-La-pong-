@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voix Pong</title>
+<meta name="claude:search" content="Jeu de Pong à deux sur un seul téléphone, contrôlé par la voix. Chaque joueur calibre sa propre octave, puis monte ou descend sa raquette en chantant plus aigu ou plus grave. Terrain rouge et bleu, raquettes à visage qui ouvrent la bouche. Voice-controlled two-player Pong, pitch game, singing game.">
+<meta name="theme-color" content="#1b1033">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1b1033;--ball:#ffd23f;--p0:#f4442e;--p1:#2a3fd6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);overscroll-behavior:none}
+body{font:16px/1.45 Rubik,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+h1,h2{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,11vmin,52px)}h2{font-size:clamp(24px,7vmin,34px)}
+p{margin:0}
+.screen{position:fixed;inset:0;display:grid;place-items:center;padding:12px 16px;overflow-y:auto;pointer-events:none}
+.card{pointer-events:auto;width:min(100%,400px);background:#fff;border-radius:28px;padding:22px;display:grid;gap:14px;text-align:center;box-shadow:0 8px 0 rgba(27,16,51,.35)}
+button{font:600 16px/1.2 Rubik,system-ui,sans-serif;min-height:48px;border:0;border-radius:16px;padding:10px 16px;background:#ece8f5;color:var(--ink);cursor:pointer}
+button.main{font:400 24px/1 "Lilita One",Rubik,sans-serif;min-height:60px;background:var(--ball);box-shadow:0 5px 0 #d79e00}
+button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #d79e00}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:6px}
+legend{padding:0 0 6px;font-weight:600;margin:auto}
+fieldset label{flex:1;position:relative}
+fieldset input{position:absolute;opacity:0;inset:0}
+fieldset span{display:grid;place-items:center;min-height:44px;border-radius:14px;background:#ece8f5;font-size:15px}
+fieldset input:checked+span{background:var(--ink);color:#fff}
+#err{background:#ffe1da;border-radius:14px;padding:12px;text-align:left;font-size:15px}
+#calib{place-items:end center}
+#calib[data-p="0"]{justify-items:end}#calib[data-p="1"]{justify-items:start}
+#calib .card{width:min(68%,400px);padding:16px;gap:10px}
+#note{font:400 40px/1 "Lilita One",Rubik,sans-serif;min-height:40px}
+#bar{height:14px;border-radius:7px;background:#ece8f5;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--c)}
+#pause{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:48px;padding:0;background:var(--ink);display:grid;place-items:center}
+#pause::before{content:"";width:14px;height:18px;border:solid #fff;border-width:0 5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-height:480px){.card{gap:9px;padding:14px 18px}#home .card{width:min(100%,520px)}#calib{place-items:center end}#calib[data-p="1"]{place-items:center start}button.main{min-height:50px}#calib .card{width:min(56%,400px)}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Terrain de Pong"></canvas>
+<button id="pause" aria-label="Pause" hidden></button>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<main id="home" class="screen"><div class="card">
+  <h1>Voix Pong</h1>
+  <p>Deux joueurs, un téléphone posé entre vous. Voix aiguë : la raquette monte. Voix grave : elle descend. Chantez seulement quand la balle vient vers vous.</p>
+  <fieldset><legend>Vitesse de la balle</legend>
+    <label><input type="radio" name="speed" id="s0" value="3.4"><span>Tranquille</span></label>
+    <label><input type="radio" name="speed" id="s1" value="2.6" checked><span>Normale</span></label>
+    <label><input type="radio" name="speed" id="s2" value="1.9"><span>Rapide</span></label>
+  </fieldset>
+  <p id="err" role="alert" hidden></p>
+  <button class="main" id="start">Jouer</button>
+  <claude-share></claude-share>
+</div></main>
+
+<section id="calib" class="screen" hidden><div class="card">
+  <h2 id="ct"></h2>
+  <p id="cd"></p>
+  <div id="note" aria-hidden="true">–</div>
+  <div id="bar"><i></i></div>
+  <div id="tools" hidden>
+    <div class="row"><button id="down">Plus grave</button><button id="up">Plus aigu</button></div>
+    <div class="row" style="margin-top:8px"><button id="hear">Écouter</button><button id="redo">Refaire</button></div>
+  </div>
+</div></section>
+
+<section id="menu" class="screen" hidden><div class="card">
+  <h2 id="mt"></h2>
+  <p id="md"></p>
+  <button class="main" id="go"></button>
+  <div class="row"><button id="recal">Recalibrer</button><button id="quit">Accueil</button></div>
+</div></section>
+
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = ['Rouge', 'Bleu'], NOTES = ['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const FIELD = ['#f4442e', '#2a3fd6'], SKIN = ['#ffd8c4', '#c9dcff'], INK = '#1b1033', BALL = '#ffd23f';
+const PH = .25, PX = .09, WIN = 5, OCT = 12;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const midi = f => 69 + 12 * Math.log2(f / 440), hz = m => 440 * 2 ** ((m - 69) / 12);
+const noteName = m => NOTES[((Math.round(m) % 12) + 12) % 12];
+// Position (0 = grave, 1 = aigu) -> centre de la raquette : 12 demi-tons couvrent toujours tout le terrain.
+const yOf = t => 1 - PH / 2 - clamp(t, 0, 1) * (1 - PH);
+
+/* ---------- Hauteur de la voix (autocorrélation normalisée, méthode McLeod) ---------- */
+function detectPitch(input, sampleRate) {
+  const step = Math.max(1, Math.floor(sampleRate / 16000)), sr = sampleRate / step;
+  const n = Math.min(Math.floor(input.length / step), Math.round(sr * .052));
+  const x = new Float32Array(n), off = input.length - n * step;
+  let mean = 0, sq = 0;
+  for (let i = 0; i < n; i++) mean += x[i] = input[off + i * step];
+  mean /= n;
+  for (let i = 0; i < n; i++) { x[i] -= mean; sq += x[i] * x[i]; }
+  const rms = Math.sqrt(sq / n), res = { rms, freq: 0, clarity: 0 };
+  if (rms < .002) return res;
+  const maxLag = Math.min(Math.floor(sr / 62), n >> 1), minFreq = 65, maxFreq = 1100;
+  const d = new Float32Array(maxLag + 1);
+  let m = 2 * sq;
+  for (let t = 0; t <= maxLag; t++) {
+    let ac = 0;
+    for (let i = 0; i < n - t; i++) ac += x[i] * x[i + t];
+    d[t] = m > 0 ? 2 * ac / m : 0;
+    m -= x[t] * x[t] + x[n - 1 - t] * x[n - 1 - t];
+  }
+  // Un maximum par bosse positive, après la première descente sous zéro.
+  const peaks = []; let t = 1, best = 0;
+  while (t < maxLag && d[t] > 0) t++;
+  while (t < maxLag) {
+    while (t < maxLag && d[t] <= 0) t++;
+    let p = 0;
+    while (t < maxLag && d[t] > 0) { if (d[t] > d[t - 1] && d[t] >= d[t + 1] && (!p || d[t] > d[p])) p = t; t++; }
+    if (p) { peaks.push(p); best = Math.max(best, d[p]); }
+  }
+  const p = peaks.find(q => d[q] >= best * .9);
+  if (!p) return res;
+  const a = d[p - 1], b = d[p], c = d[p + 1], den = a - 2 * b + c;
+  const f = sr / (p + (den ? (a - c) / (2 * den) : 0));
+  if (f >= minFreq && f <= maxFreq) { res.freq = f; res.clarity = b; }
+  return res;
+}
+
+/* ---------- Micro ---------- */
+let ac, stream, analyser, buf, muteUntil = 0;
+const voice = { on: false, midi: 0, level: 0, noise: .003, hist: [], jump: 0, last: 0 };
+async function openMic() {
+  ac ||= new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume();
+  if (stream?.active && stream.getAudioTracks()[0].readyState === 'live') return;
+  if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'InsecureError');
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const filter = (type, f) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; return b; };
+  const hp = filter('highpass', 60), lp = filter('lowpass', 1500);
+  analyser = ac.createAnalyser(); analyser.fftSize = 4096;
+  buf = new Float32Array(analyser.fftSize);
+  ac.createMediaStreamSource(stream).connect(hp).connect(lp).connect(analyser);
+  stream.getAudioTracks()[0].onended = () => { closeMic(); home('Le micro a été coupé. Relance la partie pour le réactiver.'); };
+}
+function closeMic() { stream?.getTracks().forEach(t => { t.onended = null; t.stop(); }); stream = analyser = null; resetVoice(); }
+function resetVoice() { voice.on = false; voice.level = 0; voice.hist = []; voice.jump = 0; }
+function listen(now) {
+  if (!analyser || now < muteUntil) { resetVoice(); return; }
+  analyser.getFloatTimeDomainData(buf);
+  const r = detectPitch(buf, ac.sampleRate), loud = r.rms > Math.max(.005, voice.noise * 2.2);
+  if (!r.freq || r.clarity < .8 || !loud) {
+    if (r.clarity < .6) voice.noise = clamp(voice.noise + (r.rms - voice.noise) * .02, .001, .02);
+    if (now - voice.last > 120) resetVoice();
+    return;
+  }
+  const p = midi(r.freq);
+  // Un saut brusque d'une octave est souvent une erreur de détection : il doit se confirmer.
+  if (voice.on && Math.abs(Math.abs(p - voice.midi) - 12) < 1.5 && ++voice.jump < 5) { voice.last = now; return; }
+  if (voice.jump) { voice.hist = []; voice.jump = 0; }
+  voice.hist.push(p); if (voice.hist.length > 5) voice.hist.shift();
+  voice.midi = [...voice.hist].sort((a, b) => a - b)[voice.hist.length >> 1];
+  voice.on = voice.hist.length >= 2; voice.last = now;
+  voice.level = clamp(r.rms * 9, .35, 1);
+}
+// Le micro est ignoré pendant les bruitages, sinon ils feraient bouger la raquette.
+function beep(freq, dur = .07, vol = .15) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + dur * .6); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+  muteUntil = Math.max(muteUntil, performance.now() + dur * 1000 + 90);
+}
+
+/* ---------- État ---------- */
+const players = [0, 1].map(() => ({ low: null, y: .5, mouth: 0, score: 0 }));
+const ball = { x: .5, y: .5, vx: 0, vy: 0, trail: [] };
+let mode = 'home', cross = 2.6, turn = 0, serve = 0, firstServe = 0, serves = 0, silent = 0;
+const cal = { p: 0, step: 1, hold: 0, samples: [], done: 0, only: false };
+let lock;
+async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch {} }
+
+function show(id) { for (const s of ['home', 'calib', 'menu']) $(s).hidden = s !== id; $('pause').hidden = mode !== 'play'; }
+function home(msg) {
+  mode = 'home'; show('home'); players.forEach(p => p.score = 0);
+  $('err').hidden = !msg; $('err').textContent = msg || '';
+  Object.assign(ball, { x: .5, y: .5, vx: .4, vy: .3, trail: [] }); turn = 1;
+}
+function micError(e) {
+  return e.name === 'NotFoundError' ? 'Aucun micro trouvé sur cet appareil.'
+    : e.name === 'InsecureError' ? 'Le micro exige une adresse en https. Ouvre le jeu dans Safari ou Chrome via un lien https.'
+    : e.name === 'NotAllowedError' ? 'Micro refusé. Si tu es dans l’appli Claude, ouvre ce lien dans Safari ou Chrome. Sinon, autorise le micro dans les réglages du site puis réessaie.'
+    : 'Le micro ne répond pas. Ferme les autres applis qui l’utilisent, puis réessaie.';
+}
+
+/* ---------- Calibrage ---------- */
+function calibrate(p) {
+  Object.assign(cal, { p, step: 1, hold: 0, samples: [], done: 0 });
+  mode = 'calib'; turn = p; players[p].low = null; players[p].y = yOf(0); resetVoice();
+  $('calib').dataset.p = p; $('calib').style.setProperty('--c', FIELD[p]);
+  $('ct').textContent = `${NAMES[p]}, ta note grave`;
+  $('cd').textContent = 'Chante « aaah » sur une note basse mais confortable, et tiens-la une seconde.';
+  $('tools').hidden = true; $('note').textContent = '–'; $('bar').firstElementChild.style.width = 0;
+  show('calib');
+}
+function toTop() {
+  cal.step = 2; cal.hold = 0;
+  $('ct').textContent = 'Monte d’une octave';
+  $('cd').textContent = 'Glisse vers l’aigu et tiens la raquette tout en haut. Trop dur ? Décale ton octave.';
+  $('tools').hidden = false; navigator.vibrate?.(40);
+}
+function calibTick(dt, now) {
+  const P = players[cal.p];
+  if (cal.done) { if (now > cal.done) cal.p === 0 ? calibrate(1) : ready(); return; }
+  $('note').textContent = voice.on ? noteName(voice.midi) : '–';
+  if (cal.step === 1) {
+    if (voice.on) {
+      cal.samples.push([now, voice.midi]);
+      cal.samples = cal.samples.filter(s => now - s[0] < 900);
+      const v = cal.samples.map(s => s[1]), stable = Math.max(...v) - Math.min(...v) < 1.6;
+      if (!stable) cal.samples = cal.samples.slice(-3);
+      cal.hold = clamp((now - cal.samples[0][0]) / 850, 0, 1);
+      if (cal.hold === 1) { P.low = v.sort((a, b) => a - b)[v.length >> 1]; toTop(); }
+    } else { cal.samples = []; cal.hold = 0; }
+  } else {
+    follow(P, dt);
+    const near = voice.on && voice.midi >= P.low + OCT - 1;
+    cal.hold = clamp(cal.hold + (near ? dt / .6 : -dt), 0, 1);
+    if (cal.hold === 1) {
+      cal.done = now + 1100; $('ct').textContent = 'Octave réglée';
+      $('cd').textContent = `De ${noteName(P.low)} à ${noteName(P.low + OCT)}, 12 demi-tons.`;
+      $('tools').hidden = true; navigator.vibrate?.([40, 60, 40]);
+    }
+  }
+  $('bar').firstElementChild.style.width = cal.hold * 100 + '%';
+}
+function shift(s) { const P = players[cal.p]; P.low = clamp(P.low + s, 36, 72); cal.hold = 0; }
+
+/* ---------- Partie ---------- */
+function menu(kind, title, text, action) { mode = kind; $('mt').textContent = title; $('md').textContent = text; $('go').textContent = action; show('menu'); }
+function ready() { menu('ready', 'Prêts ?', `Premier à ${WIN} points. La moitié éclairée chante, l’autre se tait. La raquette reste en place quand tu respires.`, 'C’est parti'); }
+function newGame() { players.forEach(p => { p.score = 0; p.y = .5; }); firstServe = Math.random() < .5 ? 0 : 1; serves = 0; mode = 'play'; show(); newBall(); }
+function newBall() {
+  turn = (firstServe + serves++) % 2; serve = 1.8; silent = 0; resetVoice();
+  cross = +document.querySelector('[name=speed]:checked').value;
+  Object.assign(ball, { x: .5, y: .5, vx: 0, vy: 0, trail: [] });
+  $('live').textContent = `${players[0].score} à ${players[1].score}. ${NAMES[turn]}, à toi.`;
+}
+function launch(dir, travel) { ball.vx = dir / cross; ball.vy = travel / cross; }
+function follow(P, dt) {
+  if (voice.on && P.low !== null) P.y += (yOf((voice.midi - P.low) / OCT) - P.y) * (1 - Math.exp(-dt * 16));
+}
+function move(dt) {
+  ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+  const r = .022;
+  if (ball.y < r) { ball.y = 2 * r - ball.y; ball.vy = Math.abs(ball.vy); }
+  if (ball.y > 1 - r) { ball.y = 2 * (1 - r) - ball.y; ball.vy = -Math.abs(ball.vy); }
+  ball.trail.push([ball.x, ball.y]); if (ball.trail.length > 14) ball.trail.shift();
+}
+function playTick(dt) {
+  follow(players[turn], dt);
+  silent = voice.on ? 0 : silent + dt;
+  if (serve > 0) { serve -= dt; if (serve <= 0) launch(turn ? 1 : -1, (Math.random() * .7 + .15) * (Math.random() < .5 ? -1 : 1)); return; }
+  const before = ball.x; move(dt);
+  const line = turn ? 1 - PX - .025 : PX + .025;
+  if (turn ? before < line && ball.x >= line : before > line && ball.x <= line) {
+    const off = (ball.y - players[turn].y) / (PH / 2);
+    if (Math.abs(off) < 1.15) {
+      cross = Math.max(1.05, cross * .95); ball.x = line;
+      launch(turn ? -1 : 1, off * .75 + (Math.random() - .5) * .4);
+      beep(turn ? 660 : 520); navigator.vibrate?.(20);
+      turn = 1 - turn; silent = 0;
+    }
+  }
+  if (ball.x < -.05 || ball.x > 1.05) {
+    const w = 1 - turn; players[w].score++; beep(196, .25);
+    navigator.vibrate?.(90);
+    if (players[w].score >= WIN) {
+      $('live').textContent = '';
+      menu('over', `${NAMES[w]} gagne !`, `Score final : Rouge ${players[0].score}, Bleu ${players[1].score}.`, 'Revanche');
+    } else newBall();
+  }
+}
+function demo(dt, now) {
+  const P = players[turn];
+  P.y += (clamp(ball.y, PH / 2, 1 - PH / 2) - P.y) * (1 - Math.exp(-dt * 5)); P.mouth = .5 + Math.sin(now / 110) * .3;
+  move(dt);
+  if (turn ? ball.x > 1 - PX - .025 : ball.x < PX + .025) { ball.vx = (turn ? -1 : 1) * .4; ball.vy = (Math.random() - .5) * .8; turn = 1 - turn; }
+}
+function pause() { if (mode === 'play') { menu('pause', 'Pause', `Rouge ${players[0].score}, Bleu ${players[1].score}`, 'Reprendre'); } }
+
+/* ---------- Dessin ---------- */
+const cv = $('cv'), g = cv.getContext('2d'); let W = 0, H = 0; const dim = [0, 0];
+function size() {
+  const k = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
+}
+const font = px => `400 ${px}px "Lilita One",Rubik,sans-serif`;
+function text(s, x, y, px, color, align = 'center') { g.font = font(px); g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function pill(x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); }
+function face(i) {
+  const P = players[i], w = clamp(W * .1, 30, 64), h = PH * H, x = i ? W * (1 - PX) : W * PX, y = P.y * H, s = i ? -1 : 1;
+  const cx = i ? x : x - w, eye = w * .15, my = y + h * .14, open = P.mouth;
+  g.fillStyle = 'rgba(27,16,51,.35)'; pill(cx + 4, y - h / 2 + 7, w, h, w * .48);
+  g.fillStyle = SKIN[i]; pill(cx, y - h / 2, w, h, w * .48);
+  const fx = cx + w / 2 + s * w * .06;
+  for (const k of [-1, 1]) {
+    const ex = fx + k * w * .2, ey = y - h * .14;
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey, eye, 0, 7); g.fill();
+    const a = Math.atan2(ball.y * H - ey, ball.x * W - ex);
+    g.fillStyle = INK; g.beginPath(); g.arc(ex + Math.cos(a) * eye * .4, ey + Math.sin(a) * eye * .4, eye * .55, 0, 7); g.fill();
+  }
+  g.fillStyle = INK; g.beginPath(); g.ellipse(fx, my, w * (.2 + open * .05), 2 + open * h * .15, 0, 0, 7); g.fill();
+  if (open > .3) { g.fillStyle = FIELD[0]; g.beginPath(); g.ellipse(fx, my + open * h * .08, w * .13, open * h * .055, 0, 0, 7); g.fill(); }
+}
+function ladder(i) {
+  const calibrating = mode === 'calib', x0 = i ? W / 2 : 0, low = players[i].low;
+  const from = calibrating ? 0 : x0, len = calibrating ? W : W / 2;
+  for (let k = 0; k <= OCT; k++) {
+    const y = yOf(k / OCT) * H, edge = k % OCT === 0;
+    g.fillStyle = edge ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.17)';
+    g.fillRect(from, y - (edge ? 1.5 : .75), len, edge ? 3 : 1.5);
+    if (calibrating && low !== null) text(noteName(low + k), i ? W - W * PX - 14 : W * PX + 14, y - 9, 14, '#fff', i ? 'right' : 'left');
+  }
+}
+function draw() {
+  const solo = mode === 'calib' ? cal.p : -1;
+  for (const i of [0, 1]) {
+    if (solo >= 0 && solo !== i) continue;
+    g.fillStyle = FIELD[i]; solo >= 0 ? g.fillRect(0, 0, W, H) : g.fillRect(i ? W / 2 : 0, 0, W / 2 + 1, H);
+  }
+  if (solo >= 0) { ladder(solo); face(solo); return; }
+  const inGame = mode === 'play' || mode === 'pause';
+  for (const i of [0, 1]) if (inGame && i === turn) ladder(i);
+  g.fillStyle = 'rgba(255,255,255,.75)';
+  for (let y = 0; y < H; y += 28) g.fillRect(W / 2 - 2, y + 7, 4, 14);
+  if (mode !== 'home') for (const i of [0, 1]) text(players[i].score, W * (i ? .68 : .32), H * .15, Math.min(H * .2, W * .22), 'rgba(255,255,255,.92)');
+  for (const i of [0, 1]) {
+    dim[i] += ((inGame && i !== turn ? .5 : 0) - dim[i]) * .14;
+    g.fillStyle = `rgba(27,16,51,${dim[i]})`; g.fillRect(i ? W / 2 : 0, 0, W / 2, H);
+    face(i);
+  }
+  if (mode === 'ready') return;
+  const R = clamp(Math.min(W, H) * .035, 11, 22), bx = ball.x * W, by = ball.y * H;
+  if (!calm) ball.trail.forEach(([x, y], k) => { g.fillStyle = `rgba(255,210,63,${k / 40})`; g.beginPath(); g.arc(x * W, y * H, R * (k + 3) / 17, 0, 7); g.fill(); });
+  g.fillStyle = 'rgba(27,16,51,.35)'; g.beginPath(); g.arc(bx + 3, by + 6, R, 0, 7); g.fill();
+  g.fillStyle = BALL; g.beginPath(); g.arc(bx, by, R, 0, 7); g.fill();
+  g.fillStyle = '#fff3bd'; g.beginPath(); g.arc(bx - R * .3, by - R * .35, R * .28, 0, 7); g.fill();
+  if (mode === 'play' && (serve > 0 || silent > .5)) {
+    const px = clamp(W * .065, 22, 44), x = W * (turn ? .7 : .3);
+    text(serve > 0 ? `${NAMES[turn]},` : 'Chante !', x, H * .8, px, '#fff');
+    if (serve > 0) text('à toi !', x, H * .8 + px * 1.05, px, '#fff');
+  }
+}
+
+/* ---------- Boucle ---------- */
+let prev = performance.now();
+function frame(now) {
+  const dt = clamp((now - prev) / 1000, 0, .04); prev = now;
+  listen(now);
+  if (mode === 'calib') calibTick(dt, now); else if (mode === 'play') playTick(dt); else if (mode === 'home') demo(dt, now);
+  for (const i of [0, 1]) if (mode !== 'home' || i !== turn) {
+    const sings = voice.on && i === turn && (mode === 'play' || mode === 'calib');
+    players[i].mouth += ((sings ? voice.level : 0) - players[i].mouth) * .35;
+  }
+  draw(); requestAnimationFrame(frame);
+}
+
+$('start').onclick = async () => {
+  $('start').disabled = true; $('err').hidden = true;
+  try { await openMic(); keepAwake(); calibrate(0); } catch (e) { home(micError(e)); }
+  $('start').disabled = false;
+};
+$('down').onclick = () => shift(-1);
+$('up').onclick = () => shift(1);
+$('hear').onclick = () => beep(hz(players[cal.p].low + OCT), .8, .2);
+$('redo').onclick = () => calibrate(cal.p);
+$('pause').onclick = pause;
+$('go').onclick = () => { ac?.resume(); if (mode === 'pause') { mode = 'play'; show(); if (serve > 0) serve = 1.8; } else newGame(); };
+$('recal').onclick = () => calibrate(0);
+$('quit').onclick = () => { closeMic(); lock?.release?.().catch(() => {}); home(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (stream) { ac?.resume(); keepAwake(); } });
+addEventListener('resize', size);
+size(); home(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
