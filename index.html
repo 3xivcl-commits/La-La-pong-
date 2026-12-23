@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voix Pong</title>
-<meta name="claude:search" content="Jeu de Pong à deux sur un seul téléphone, contrôlé par la voix. Chaque joueur calibre sa propre octave, puis monte ou descend sa raquette en chantant plus aigu ou plus grave. Une voix guide peut chanter la note à reproduire. Terrain rouge et bleu, raquettes à visage qui ouvrent la bouche. Voice-controlled two-player Pong, pitch game, singing game.">
+<meta name="claude:search" content="Jeu de Pong à deux sur un seul téléphone, contrôlé par la voix. Chaque joueur calibre sa propre octave, puis monte ou descend sa raquette en chantant plus aigu ou plus grave. Une voix guide peut chanter la note à reproduire. Interface en 20 langues. Terrain rouge et bleu, raquettes à visage qui ouvrent la bouche. Voice-controlled two-player Pong, pitch game, singing game.">
 <meta name="theme-color" content="#1b1033">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,13 +19,15 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1,h2{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(38px,11vmin,52px)}h2{font-size:clamp(24px,7vmin,34px)}
 p{margin:0}
-.screen{position:fixed;inset:0;display:grid;place-items:center;padding:12px 16px;overflow-y:auto;pointer-events:none}
+.screen{position:fixed;inset:0;display:grid;align-items:safe center;justify-items:center;padding:12px 16px;overflow-y:auto;pointer-events:none}
 .card{pointer-events:auto;width:min(100%,400px);background:#fff;border-radius:28px;padding:22px;display:grid;gap:14px;text-align:center;box-shadow:0 8px 0 rgba(27,16,51,.35)}
 button{font:600 16px/1.2 Rubik,system-ui,sans-serif;min-height:48px;border:0;border-radius:16px;padding:10px 16px;background:#ece8f5;color:var(--ink);cursor:pointer}
 button.main{font:400 24px/1 "Lilita One",Rubik,sans-serif;min-height:60px;background:var(--ball);box-shadow:0 5px 0 #d79e00}
 button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #d79e00}
 button:focus-visible,input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
 .row{display:flex;gap:8px}.row>*{flex:1}
+select{font:600 16px Rubik,system-ui,sans-serif;min-height:48px;border:0;border-radius:16px;padding:0 12px;background:#ece8f5;color:var(--ink);text-align:center}
+select:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 fieldset{border:0;margin:0;padding:0;display:flex;gap:6px}
 legend{padding:0 0 6px;font-weight:600;margin:auto}
 fieldset label{flex:1;position:relative}
@@ -33,33 +35,35 @@ fieldset input{position:absolute;opacity:0;inset:0}
 fieldset span{display:grid;place-items:center;min-height:44px;border-radius:14px;background:#ece8f5;font-size:15px}
 fieldset input:checked+span{background:var(--ink);color:#fff}
 #err{background:#ffe1da;border-radius:14px;padding:12px;text-align:left;font-size:15px}
-#calib{place-items:end center}
-#calib[data-p="0"]{justify-items:end}#calib[data-p="1"]{justify-items:start}
+#calib{align-items:end}
+#calib[data-p="0"]{justify-items:right}#calib[data-p="1"]{justify-items:left}
 #calib .card{width:min(68%,400px);padding:16px;gap:10px}
+#calib .row button{padding:8px 6px;font-size:15px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
 #note{font:400 40px/1 "Lilita One",Rubik,sans-serif;min-height:40px}
 #bar{height:14px;border-radius:7px;background:#ece8f5;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:var(--c)}
 #pause{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:48px;padding:0;background:var(--ink);display:grid;place-items:center}
 #pause::before{content:"";width:14px;height:18px;border:solid #fff;border-width:0 5px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-height:480px){.card{gap:9px;padding:14px 18px}#home .card{width:min(100%,520px)}#calib{place-items:center end}#calib[data-p="1"]{place-items:center start}button.main{min-height:50px}#calib .card{width:min(56%,400px)}#menu .card{width:min(100%,480px)}}
+@media(max-height:480px){.card{gap:9px;padding:14px 18px}#home .card{width:min(100%,640px);gap:7px;padding:10px 18px}#home h1{font-size:30px}#calib{align-items:safe center}button.main{min-height:50px}#calib .card{width:min(56%,400px)}#menu .card{width:min(100%,480px)}}
 </style>
 </head>
 <body>
-<canvas id="cv" aria-label="Terrain de Pong"></canvas>
+<canvas id="cv" aria-label="Pong"></canvas>
 <button id="pause" aria-label="Pause" hidden></button>
 <div id="live" class="sr" aria-live="polite"></div>
 
 <main id="home" class="screen"><div class="card">
   <h1>Voix Pong</h1>
-  <p>Deux joueurs, un téléphone posé entre vous. Voix aiguë : la raquette monte. Voix grave : elle descend. Chantez seulement quand la balle vient vers vous.</p>
-  <fieldset><legend>Vitesse de la balle</legend>
-    <label><input type="radio" name="speed" id="s0" value="3.4"><span>Tranquille</span></label>
-    <label><input type="radio" name="speed" id="s1" value="2.6" checked><span>Normale</span></label>
-    <label><input type="radio" name="speed" id="s2" value="1.9"><span>Rapide</span></label>
+  <p data-t="desc"></p>
+  <fieldset><legend data-t="speed"></legend>
+    <label><input type="radio" name="speed" id="s0" value="3.4"><span data-t="slow"></span></label>
+    <label><input type="radio" name="speed" id="s1" value="2.6" checked><span data-t="normal"></span></label>
+    <label><input type="radio" name="speed" id="s2" value="1.9"><span data-t="fast"></span></label>
   </fieldset>
+  <div class="row"><button class="guide"></button><select id="lang"></select></div>
   <p id="err" role="alert" hidden></p>
-  <button class="main" id="start">Jouer</button>
+  <button class="main" id="start" data-t="play"></button>
   <claude-share></claude-share>
 </div></main>
 
@@ -68,10 +72,10 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
   <p id="cd"></p>
   <div id="note" aria-hidden="true">–</div>
   <div id="bar"><i></i></div>
-  <div id="examples" class="row"><button id="exLow">Exemple voix grave</button><button id="exHigh">Exemple voix aiguë</button></div>
+  <div id="examples" class="row"><button id="exLow" data-t="exLow"></button><button id="exHigh" data-t="exHigh"></button></div>
   <div id="tools" hidden>
-    <div class="row"><button id="down">Plus grave</button><button id="up">Plus aigu</button></div>
-    <div class="row" style="margin-top:8px"><button id="hear">Écouter</button><button id="redo">Refaire</button></div>
+    <div class="row"><button id="down" data-t="lower"></button><button id="up" data-t="higher"></button></div>
+    <div class="row" style="margin-top:8px"><button id="hear" data-t="hear"></button><button id="redo" data-t="redo"></button></div>
   </div>
 </div></section>
 
@@ -79,13 +83,12 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
   <h2 id="mt"></h2>
   <p id="md"></p>
   <button class="main" id="go"></button>
-  <button id="guide" aria-pressed="true"></button>
-  <div class="row"><button id="recal">Recalibrer</button><button id="quit">Accueil</button></div>
+  <button class="guide"></button>
+  <div class="row"><button id="recal" data-t="recal"></button><button id="quit" data-t="home"></button></div>
 </div></section>
 
 <script>
 const $ = id => document.getElementById(id);
-const NAMES = ['Rouge', 'Bleu'], NOTES = ['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
 const FIELD = ['#f4442e', '#2a3fd6'], SKIN = ['#ffd8c4', '#c9dcff'], INK = '#1b1033', BALL = '#ffd23f';
 const PH = .25, PX = .09, WIN = 5, OCT = 12;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -94,6 +97,44 @@ const midi = f => 69 + 12 * Math.log2(f / 440), hz = m => 440 * 2 ** ((m - 69) /
 const noteName = m => NOTES[((Math.round(m) % 12) + 12) % 12];
 // Position (0 = grave, 1 = aigu) -> centre de la raquette : 12 demi-tons couvrent toujours tout le terrain.
 const yOf = t => 1 - PH / 2 - clamp(t, 0, 1) * (1 - PH);
+
+/* ---------- Langues ---------- */
+// Une ligne par langue ; les textes suivent l'ordre de KEYS. {p} = nom du joueur.
+const KEYS = 'name notes red blue desc speed slow normal fast play language guideOn guideOff lowT lowD exLow exHigh upT upD lower higher hear redo okT readyT readyD go recal home pause resume wins rematch listen sing micStopped noMic needHttps denied micOther'.split(' ');
+const SOL = 'Do Do♯ Ré Ré♯ Mi Fa Fa♯ Sol Sol♯ La La♯ Si', SOL2 = SOL.replaceAll('Ré', 'Re'), ABC = 'C C♯ D D♯ E F F♯ G G♯ A A♯ B', ABH = ABC.replace(/B$/, 'H'), CYR = 'До До♯ Ре Ре♯ Ми Фа Фа♯ Соль Соль♯ Ля Ля♯ Си';
+const LANGS = {
+fr: ['Français', SOL, 'Rouge', 'Bleu', 'Deux joueurs, un téléphone posé entre vous. Voix aiguë : la raquette monte. Voix grave : elle descend. Chantez seulement quand la balle vient vers vous.', 'Vitesse de la balle', 'Tranquille', 'Normale', 'Rapide', 'Jouer', 'Langue', 'Voix guide : activée', 'Voix guide : coupée', '{p}, ta note grave', 'Chante « aaah » sur une note basse mais confortable, et tiens-la une seconde.', 'Exemple voix grave', 'Exemple voix aiguë', 'Monte d’une octave', 'Écoute, puis chante la note du haut et tiens-la. Trop dur ? Décale ton octave.', 'Plus grave', 'Plus aigu', 'Écouter', 'Refaire', 'Octave réglée', 'Prêts ?', 'Premier à 5 points. La moitié éclairée chante, l’autre se tait. Avec la voix guide : écoute, puis reproduis la note.', 'C’est parti', 'Recalibrer', 'Accueil', 'Pause', 'Reprendre', '{p} gagne !', 'Revanche', 'Écoute…', 'Chante !', 'Le micro a été coupé. Relance la partie pour le réactiver.', 'Aucun micro trouvé sur cet appareil.', 'Le micro exige une adresse en https.', 'Micro refusé. Si tu es dans une autre appli, ouvre ce lien dans Safari ou Chrome. Sinon, autorise le micro dans les réglages du site puis réessaie.', 'Le micro ne répond pas. Ferme les autres applis qui l’utilisent, puis réessaie.'],
+en: ['English', ABC, 'Red', 'Blue', 'Two players, one phone between you. Sing higher and the paddle goes up. Sing lower and it goes down. Only sing when the ball is coming towards you.', 'Ball speed', 'Relaxed', 'Normal', 'Fast', 'Play', 'Language', 'Guide voice: on', 'Guide voice: off', '{p}, your low note', 'Sing “aaah” on a low but comfortable note and hold it for one second.', 'Low voice example', 'High voice example', 'Go up one octave', 'Listen, then sing the top note and hold it. Too hard? Shift your octave.', 'Lower', 'Higher', 'Listen', 'Redo', 'Octave set', 'Ready?', 'First to 5 points. The bright side sings, the other stays quiet. With the guide voice: listen, then copy the note.', 'Let’s go', 'Recalibrate', 'Home', 'Pause', 'Resume', '{p} wins!', 'Rematch', 'Listen…', 'Sing!', 'The microphone was cut off. Start again to turn it back on.', 'No microphone found on this device.', 'The microphone needs an https address.', 'Microphone blocked. If you are inside another app, open this link in Safari or Chrome. Otherwise, allow the microphone in the site settings and try again.', 'The microphone is not responding. Close other apps that use it, then try again.'],
+es: ['Español', SOL2, 'Rojo', 'Azul', 'Dos jugadores, un teléfono entre los dos. Voz aguda: la pala sube. Voz grave: la pala baja. Cantad solo cuando la pelota venga hacia vosotros.', 'Velocidad de la pelota', 'Tranquila', 'Normal', 'Rápida', 'Jugar', 'Idioma', 'Voz guía: activada', 'Voz guía: desactivada', '{p}, tu nota grave', 'Canta «aaah» en una nota grave pero cómoda y mantenla un segundo.', 'Ejemplo voz grave', 'Ejemplo voz aguda', 'Sube una octava', 'Escucha, luego canta la nota de arriba y mantenla. ¿Muy difícil? Desplaza tu octava.', 'Más grave', 'Más agudo', 'Escuchar', 'Repetir', 'Octava lista', '¿Listos?', 'Gana quien llegue a 5 puntos. Canta el lado iluminado, el otro calla. Con la voz guía: escucha y repite la nota.', '¡Vamos!', 'Recalibrar', 'Inicio', 'Pausa', 'Continuar', '¡Gana {p}!', 'Revancha', 'Escucha…', '¡Canta!', 'El micrófono se ha cortado. Vuelve a empezar para reactivarlo.', 'No se ha encontrado ningún micrófono.', 'El micrófono necesita una dirección https.', 'Micrófono bloqueado. Si estás dentro de otra app, abre este enlace en Safari o Chrome. Si no, permite el micrófono en los ajustes del sitio y reinténtalo.', 'El micrófono no responde. Cierra otras apps que lo usen y reinténtalo.'],
+pt: ['Português', SOL, 'Vermelho', 'Azul', 'Dois jogadores, um celular entre vocês. Voz aguda: a raquete sobe. Voz grave: ela desce. Cantem só quando a bola vier na sua direção.', 'Velocidade da bola', 'Calma', 'Normal', 'Rápida', 'Jogar', 'Idioma', 'Voz guia: ligada', 'Voz guia: desligada', '{p}, sua nota grave', 'Cante “aaah” em uma nota grave mas confortável e segure por um segundo.', 'Exemplo voz grave', 'Exemplo voz aguda', 'Suba uma oitava', 'Ouça, depois cante a nota de cima e segure. Muito difícil? Mude sua oitava.', 'Mais grave', 'Mais agudo', 'Ouvir', 'Refazer', 'Oitava pronta', 'Prontos?', 'Vence quem fizer 5 pontos. O lado iluminado canta, o outro fica em silêncio. Com a voz guia: ouça e repita a nota.', 'Vamos lá', 'Recalibrar', 'Início', 'Pausa', 'Continuar', '{p} venceu!', 'Revanche', 'Ouça…', 'Cante!', 'O microfone foi cortado. Recomece para reativá-lo.', 'Nenhum microfone encontrado neste aparelho.', 'O microfone precisa de um endereço https.', 'Microfone bloqueado. Se você está dentro de outro app, abra este link no Safari ou Chrome. Senão, permita o microfone nas configurações do site e tente de novo.', 'O microfone não responde. Feche outros apps que o usam e tente de novo.'],
+it: ['Italiano', SOL2, 'Rosso', 'Blu', 'Due giocatori, un telefono tra voi. Voce acuta: la racchetta sale. Voce grave: scende. Cantate solo quando la palla viene verso di voi.', 'Velocità della palla', 'Tranquilla', 'Normale', 'Veloce', 'Gioca', 'Lingua', 'Voce guida: attiva', 'Voce guida: spenta', '{p}, la tua nota grave', 'Canta «aaah» su una nota bassa ma comoda e tienila per un secondo.', 'Esempio voce grave', 'Esempio voce acuta', 'Sali di un’ottava', 'Ascolta, poi canta la nota in alto e tienila. Troppo difficile? Sposta la tua ottava.', 'Più grave', 'Più acuto', 'Ascolta', 'Rifai', 'Ottava pronta', 'Pronti?', 'Vince chi arriva a 5 punti. Canta la metà illuminata, l’altra tace. Con la voce guida: ascolta, poi ripeti la nota.', 'Si parte', 'Ricalibra', 'Home', 'Pausa', 'Riprendi', 'Vince {p}!', 'Rivincita', 'Ascolta…', 'Canta!', 'Il microfono si è interrotto. Ricomincia per riattivarlo.', 'Nessun microfono trovato su questo dispositivo.', 'Il microfono richiede un indirizzo https.', 'Microfono bloccato. Se sei dentro un’altra app, apri questo link in Safari o Chrome. Altrimenti consenti il microfono nelle impostazioni del sito e riprova.', 'Il microfono non risponde. Chiudi le altre app che lo usano e riprova.'],
+de: ['Deutsch', ABH, 'Rot', 'Blau', 'Zwei Spieler, ein Handy zwischen euch. Hohe Stimme: Der Schläger steigt. Tiefe Stimme: Er sinkt. Singt nur, wenn der Ball auf euch zukommt.', 'Balltempo', 'Ruhig', 'Normal', 'Schnell', 'Spielen', 'Sprache', 'Hilfsstimme: an', 'Hilfsstimme: aus', '{p}, dein tiefer Ton', 'Singe „aaah“ auf einem tiefen, aber bequemen Ton und halte ihn eine Sekunde.', 'Beispiel tiefe Stimme', 'Beispiel hohe Stimme', 'Eine Oktave höher', 'Hör zu, dann singe den oberen Ton und halte ihn. Zu schwer? Verschiebe deine Oktave.', 'Tiefer', 'Höher', 'Anhören', 'Nochmal', 'Oktave bereit', 'Bereit?', 'Wer zuerst 5 Punkte hat, gewinnt. Die helle Seite singt, die andere ist still. Mit Hilfsstimme: erst hören, dann nachsingen.', 'Los geht’s', 'Neu einstellen', 'Start', 'Pause', 'Weiter', '{p} gewinnt!', 'Revanche', 'Hör zu…', 'Sing!', 'Das Mikrofon wurde getrennt. Starte neu, um es wieder einzuschalten.', 'Kein Mikrofon auf diesem Gerät gefunden.', 'Das Mikrofon braucht eine https-Adresse.', 'Mikrofon blockiert. Falls du in einer anderen App bist, öffne diesen Link in Safari oder Chrome. Sonst erlaube das Mikrofon in den Website-Einstellungen und versuche es erneut.', 'Das Mikrofon reagiert nicht. Schließe andere Apps, die es nutzen, und versuche es erneut.'],
+nl: ['Nederlands', ABC, 'Rood', 'Blauw', 'Twee spelers, één telefoon tussen jullie in. Hoge stem: het batje gaat omhoog. Lage stem: het gaat omlaag. Zing alleen als de bal naar je toe komt.', 'Balsnelheid', 'Rustig', 'Normaal', 'Snel', 'Spelen', 'Taal', 'Gidsstem: aan', 'Gidsstem: uit', '{p}, jouw lage noot', 'Zing “aaah” op een lage maar prettige noot en houd hem één seconde vast.', 'Voorbeeld lage stem', 'Voorbeeld hoge stem', 'Eén octaaf omhoog', 'Luister, zing dan de hoge noot en houd hem vast. Te moeilijk? Verschuif je octaaf.', 'Lager', 'Hoger', 'Luisteren', 'Opnieuw', 'Octaaf ingesteld', 'Klaar?', 'Wie eerst 5 punten heeft, wint. De verlichte kant zingt, de andere is stil. Met de gidsstem: luister en zing de noot na.', 'Start', 'Opnieuw instellen', 'Begin', 'Pauze', 'Verder', '{p} wint!', 'Revanche', 'Luister…', 'Zing!', 'De microfoon is weggevallen. Begin opnieuw om hem weer aan te zetten.', 'Geen microfoon gevonden op dit apparaat.', 'De microfoon vereist een https-adres.', 'Microfoon geblokkeerd. Zit je in een andere app, open deze link dan in Safari of Chrome. Sta anders de microfoon toe in de site-instellingen en probeer opnieuw.', 'De microfoon reageert niet. Sluit andere apps die hem gebruiken en probeer opnieuw.'],
+pl: ['Polski', ABH, 'Czerwony', 'Niebieski', 'Dwoje graczy, jeden telefon między wami. Wysoki głos: paletka idzie w górę. Niski głos: w dół. Śpiewajcie tylko wtedy, gdy piłka leci w waszą stronę.', 'Szybkość piłki', 'Wolna', 'Zwykła', 'Szybka', 'Graj', 'Język', 'Głos pomocniczy: wł.', 'Głos pomocniczy: wył.', '{p}: niski dźwięk', 'Zaśpiewaj „aaa” na niskim, ale wygodnym dźwięku i trzymaj go przez sekundę.', 'Przykład: niski głos', 'Przykład: wysoki głos', 'Oktawa w górę', 'Posłuchaj, potem zaśpiewaj górny dźwięk i go utrzymaj. Za trudne? Przesuń oktawę.', 'Niżej', 'Wyżej', 'Posłuchaj', 'Powtórz', 'Oktawa gotowa', 'Gotowi?', 'Gra do 5 punktów. Jasna strona śpiewa, druga milczy. Z głosem pomocniczym: posłuchaj i powtórz dźwięk.', 'Zaczynamy', 'Kalibruj ponownie', 'Start', 'Pauza', 'Wznów', '{p} wygrywa!', 'Rewanż', 'Słuchaj…', 'Śpiewaj!', 'Mikrofon został odłączony. Zacznij od nowa, aby go włączyć.', 'Nie znaleziono mikrofonu.', 'Mikrofon wymaga adresu https.', 'Mikrofon zablokowany. Jeśli jesteś w innej aplikacji, otwórz link w Safari lub Chrome. W przeciwnym razie zezwól na mikrofon w ustawieniach strony i spróbuj ponownie.', 'Mikrofon nie odpowiada. Zamknij inne aplikacje, które go używają, i spróbuj ponownie.'],
+ro: ['Română', SOL2, 'Roșu', 'Albastru', 'Doi jucători, un telefon între voi. Voce înaltă: paleta urcă. Voce joasă: paleta coboară. Cântați doar când mingea vine spre voi.', 'Viteza mingii', 'Lentă', 'Normală', 'Rapidă', 'Joacă', 'Limbă', 'Voce ghid: pornită', 'Voce ghid: oprită', '{p}, nota ta joasă', 'Cântă „aaa” pe o notă joasă, dar comodă, și ține-o o secundă.', 'Exemplu voce joasă', 'Exemplu voce înaltă', 'Urcă o octavă', 'Ascultă, apoi cântă nota de sus și ține-o. Prea greu? Mută-ți octava.', 'Mai jos', 'Mai sus', 'Ascultă', 'Repetă', 'Octavă setată', 'Gata?', 'Câștigă primul la 5 puncte. Partea luminată cântă, cealaltă tace. Cu vocea ghid: ascultă, apoi repetă nota.', 'Începem', 'Recalibrează', 'Acasă', 'Pauză', 'Continuă', '{p} câștigă!', 'Revanșă', 'Ascultă…', 'Cântă!', 'Microfonul s-a oprit. Începe din nou pentru a-l reactiva.', 'Nu s-a găsit niciun microfon.', 'Microfonul are nevoie de o adresă https.', 'Microfon blocat. Dacă ești în altă aplicație, deschide linkul în Safari sau Chrome. Altfel, permite microfonul în setările site-ului și încearcă din nou.', 'Microfonul nu răspunde. Închide alte aplicații care îl folosesc și încearcă din nou.'],
+sv: ['Svenska', ABH, 'Röd', 'Blå', 'Två spelare, en telefon mellan er. Ljus röst: racketen går upp. Mörk röst: den går ner. Sjung bara när bollen kommer mot dig.', 'Bollens fart', 'Lugn', 'Normal', 'Snabb', 'Spela', 'Språk', 'Guideröst: på', 'Guideröst: av', '{p}, din låga ton', 'Sjung ”aaa” på en låg men bekväm ton och håll den i en sekund.', 'Exempel mörk röst', 'Exempel ljus röst', 'Upp en oktav', 'Lyssna, sjung sedan den höga tonen och håll den. För svårt? Flytta din oktav.', 'Lägre', 'Högre', 'Lyssna', 'Gör om', 'Oktaven är klar', 'Redo?', 'Först till 5 poäng. Den ljusa sidan sjunger, den andra är tyst. Med guiderösten: lyssna och härma tonen.', 'Nu kör vi', 'Kalibrera om', 'Hem', 'Paus', 'Fortsätt', '{p} vinner!', 'Revansch', 'Lyssna…', 'Sjung!', 'Mikrofonen bröts. Börja om för att slå på den igen.', 'Ingen mikrofon hittades.', 'Mikrofonen kräver en https-adress.', 'Mikrofonen är blockerad. Om du är i en annan app, öppna länken i Safari eller Chrome. Tillåt annars mikrofonen i webbplatsens inställningar och försök igen.', 'Mikrofonen svarar inte. Stäng andra appar som använder den och försök igen.'],
+ru: ['Русский', CYR, 'Красный', 'Синий', 'Два игрока, один телефон между вами. Высокий голос: ракетка идёт вверх. Низкий голос: вниз. Пойте, только когда мяч летит к вам.', 'Скорость мяча', 'Тихая', 'Обычная', 'Быстрая', 'Играть', 'Язык', 'Голос-подсказка: вкл.', 'Голос-подсказка: выкл.', '{p}: низкая нота', 'Спойте «ааа» на низкой, но удобной ноте и держите её одну секунду.', 'Пример: низкий голос', 'Пример: высокий голос', 'На октаву выше', 'Послушайте, затем спойте верхнюю ноту и держите её. Трудно? Сдвиньте октаву.', 'Ниже', 'Выше', 'Слушать', 'Заново', 'Октава готова', 'Готовы?', 'Игра до 5 очков. Светлая половина поёт, другая молчит. С подсказкой: послушайте и повторите ноту.', 'Поехали', 'Настроить заново', 'Главная', 'Пауза', 'Продолжить', '{p} побеждает!', 'Реванш', 'Слушай…', 'Пой!', 'Микрофон отключился. Начните заново, чтобы включить его.', 'Микрофон не найден.', 'Для микрофона нужен адрес https.', 'Микрофон заблокирован. Если вы в другом приложении, откройте ссылку в Safari или Chrome. Иначе разрешите микрофон в настройках сайта и попробуйте снова.', 'Микрофон не отвечает. Закройте другие приложения, которые его используют, и попробуйте снова.'],
+uk: ['Українська', CYR.replaceAll('Ми', 'Мі').replaceAll('Си', 'Сі'), 'Червоний', 'Синій', 'Двоє гравців, один телефон між вами. Високий голос: ракетка йде вгору. Низький голос: униз. Співайте, лише коли м’яч летить до вас.', 'Швидкість м’яча', 'Повільна', 'Звичайна', 'Швидка', 'Грати', 'Мова', 'Голос-підказка: увімк.', 'Голос-підказка: вимк.', '{p}: низька нота', 'Заспівайте «ааа» на низькій, але зручній ноті й тримайте її одну секунду.', 'Приклад: низький голос', 'Приклад: високий голос', 'На октаву вище', 'Послухайте, потім заспівайте верхню ноту й тримайте її. Важко? Зсуньте октаву.', 'Нижче', 'Вище', 'Слухати', 'Заново', 'Октава готова', 'Готові?', 'Гра до 5 очок. Світла половина співає, інша мовчить. З підказкою: послухайте й повторіть ноту.', 'Почали', 'Налаштувати знову', 'Головна', 'Пауза', 'Продовжити', '{p} перемагає!', 'Реванш', 'Слухай…', 'Співай!', 'Мікрофон вимкнувся. Почніть знову, щоб увімкнути його.', 'Мікрофон не знайдено.', 'Для мікрофона потрібна адреса https.', 'Мікрофон заблоковано. Якщо ви в іншому застосунку, відкрийте посилання в Safari або Chrome. Інакше дозвольте мікрофон у налаштуваннях сайту й спробуйте знову.', 'Мікрофон не відповідає. Закрийте інші застосунки, які його використовують, і спробуйте знову.'],
+tr: ['Türkçe', SOL2, 'Kırmızı', 'Mavi', 'İki oyuncu, aranızda bir telefon. İnce ses: raket yükselir. Kalın ses: raket iner. Yalnızca top size gelirken şarkı söyleyin.', 'Top hızı', 'Sakin', 'Normal', 'Hızlı', 'Oyna', 'Dil', 'Rehber ses: açık', 'Rehber ses: kapalı', '{p}, kalın notan', 'Kalın ama rahat bir notada “aaa” söyle ve bir saniye tut.', 'Kalın ses örneği', 'İnce ses örneği', 'Bir oktav yüksel', 'Dinle, sonra üst notayı söyle ve tut. Çok mu zor? Oktavını kaydır.', 'Daha kalın', 'Daha ince', 'Dinle', 'Yeniden', 'Oktav ayarlandı', 'Hazır mısınız?', '5 puana ilk ulaşan kazanır. Aydınlık taraf söyler, diğeri susar. Rehber sesle: dinle, sonra notayı tekrarla.', 'Başla', 'Yeniden ayarla', 'Ana sayfa', 'Duraklat', 'Devam et', '{p} kazandı!', 'Rövanş', 'Dinle…', 'Söyle!', 'Mikrofon kesildi. Yeniden açmak için baştan başla.', 'Bu cihazda mikrofon bulunamadı.', 'Mikrofon için https adresi gerekir.', 'Mikrofon engellendi. Başka bir uygulamanın içindeysen bu bağlantıyı Safari veya Chrome’da aç. Değilsen site ayarlarından mikrofona izin verip tekrar dene.', 'Mikrofon yanıt vermiyor. Onu kullanan diğer uygulamaları kapatıp tekrar dene.'],
+ar: ['العربية', 'دو دو♯ ري ري♯ مي فا فا♯ صول صول♯ لا لا♯ سي', 'الأحمر', 'الأزرق', 'لاعبان وهاتف واحد بينكما. الصوت الحاد يرفع المضرب، والصوت الغليظ يخفضه. غنِّ فقط عندما تتجه الكرة نحوك.', 'سرعة الكرة', 'هادئة', 'عادية', 'سريعة', 'العب', 'اللغة', 'الصوت المرشد: يعمل', 'الصوت المرشد: متوقف', '{p}: نغمتك الغليظة', 'غنِّ «آآآه» على نغمة منخفضة ومريحة واستمر ثانية واحدة.', 'مثال لصوت غليظ', 'مثال لصوت حاد', 'اصعد أوكتافًا', 'استمع، ثم غنِّ النغمة العليا واستمر عليها. صعب؟ غيّر الأوكتاف.', 'أغلظ', 'أحدّ', 'استمع', 'إعادة', 'تم ضبط الأوكتاف', 'مستعدان؟', 'يفوز من يصل أولًا إلى 5 نقاط. الجانب المضيء يغني والآخر يصمت. مع الصوت المرشد: استمع ثم كرر النغمة.', 'هيا بنا', 'إعادة الضبط', 'الرئيسية', 'إيقاف مؤقت', 'متابعة', 'فاز {p}!', 'مباراة أخرى', 'استمع…', 'غنِّ!', 'انقطع الميكروفون. ابدأ من جديد لتشغيله.', 'لم يُعثر على ميكروفون في هذا الجهاز.', 'يحتاج الميكروفون إلى عنوان https.', 'الميكروفون محظور. إذا كنت داخل تطبيق آخر، فافتح الرابط في Safari أو Chrome. وإلا فاسمح بالميكروفون من إعدادات الموقع وحاول مجددًا.', 'الميكروفون لا يستجيب. أغلق التطبيقات الأخرى التي تستخدمه وحاول مجددًا.'],
+hi: ['हिन्दी', ABC, 'लाल', 'नीला', 'दो खिलाड़ी, बीच में एक फ़ोन। ऊँचा सुर: रैकेट ऊपर जाता है। नीचा सुर: रैकेट नीचे आता है। तभी गाएँ जब गेंद आपकी ओर आए।', 'गेंद की गति', 'धीमी', 'सामान्य', 'तेज़', 'खेलें', 'भाषा', 'गाइड आवाज़: चालू', 'गाइड आवाज़: बंद', '{p}, आपका नीचा सुर', 'नीचे लेकिन आरामदायक सुर पर “आआआ” गाएँ और एक सेकंड तक रोकें।', 'नीची आवाज़ का उदाहरण', 'ऊँची आवाज़ का उदाहरण', 'एक सप्तक ऊपर जाएँ', 'सुनें, फिर ऊपर का सुर गाएँ और रोकें। कठिन है? अपना सप्तक बदलें।', 'और नीचा', 'और ऊँचा', 'सुनें', 'फिर से', 'सप्तक तैयार', 'तैयार?', 'पहले 5 अंक पाने वाला जीतता है। रोशन हिस्सा गाता है, दूसरा चुप रहता है। गाइड आवाज़ के साथ: सुनें, फिर वही सुर गाएँ।', 'शुरू करें', 'फिर से सेट करें', 'होम', 'रोकें', 'जारी रखें', '{p} की जीत!', 'फिर मुकाबला', 'सुनें…', 'गाएँ!', 'माइक बंद हो गया। चालू करने के लिए फिर से शुरू करें।', 'इस डिवाइस पर माइक नहीं मिला।', 'माइक के लिए https पता ज़रूरी है।', 'माइक ब्लॉक है। अगर आप किसी दूसरे ऐप में हैं, तो लिंक Safari या Chrome में खोलें। नहीं तो साइट सेटिंग में माइक की अनुमति दें और फिर कोशिश करें।', 'माइक जवाब नहीं दे रहा। उसे इस्तेमाल करने वाले दूसरे ऐप बंद करें और फिर कोशिश करें।'],
+id: ['Bahasa Indonesia', SOL2, 'Merah', 'Biru', 'Dua pemain, satu ponsel di antara kalian. Suara tinggi: raket naik. Suara rendah: raket turun. Bernyanyilah hanya saat bola menuju ke arahmu.', 'Kecepatan bola', 'Santai', 'Normal', 'Cepat', 'Main', 'Bahasa', 'Suara pemandu: aktif', 'Suara pemandu: mati', '{p}, nada rendahmu', 'Nyanyikan “aaa” pada nada rendah yang nyaman dan tahan satu detik.', 'Contoh suara rendah', 'Contoh suara tinggi', 'Naik satu oktaf', 'Dengarkan, lalu nyanyikan nada atas dan tahan. Terlalu sulit? Geser oktafmu.', 'Lebih rendah', 'Lebih tinggi', 'Dengar', 'Ulangi', 'Oktaf siap', 'Siap?', 'Yang pertama mencapai 5 poin menang. Sisi terang bernyanyi, sisi lain diam. Dengan suara pemandu: dengarkan, lalu tirukan nadanya.', 'Mulai', 'Atur ulang', 'Beranda', 'Jeda', 'Lanjutkan', '{p} menang!', 'Main lagi', 'Dengar…', 'Nyanyi!', 'Mikrofon terputus. Mulai lagi untuk mengaktifkannya.', 'Mikrofon tidak ditemukan.', 'Mikrofon memerlukan alamat https.', 'Mikrofon diblokir. Jika kamu di dalam aplikasi lain, buka tautan ini di Safari atau Chrome. Jika tidak, izinkan mikrofon di setelan situs lalu coba lagi.', 'Mikrofon tidak merespons. Tutup aplikasi lain yang memakainya lalu coba lagi.'],
+vi: ['Tiếng Việt', ABC, 'Đỏ', 'Xanh', 'Hai người chơi, một điện thoại ở giữa. Giọng cao: vợt đi lên. Giọng trầm: vợt đi xuống. Chỉ hát khi bóng bay về phía bạn.', 'Tốc độ bóng', 'Chậm', 'Vừa', 'Nhanh', 'Chơi', 'Ngôn ngữ', 'Giọng hướng dẫn: bật', 'Giọng hướng dẫn: tắt', '{p}, nốt trầm của bạn', 'Hát “aaa” ở một nốt trầm nhưng thoải mái và giữ trong một giây.', 'Ví dụ giọng trầm', 'Ví dụ giọng cao', 'Lên một quãng tám', 'Nghe, rồi hát nốt trên cùng và giữ. Khó quá? Hãy dịch quãng tám.', 'Trầm hơn', 'Cao hơn', 'Nghe', 'Làm lại', 'Đã đặt quãng tám', 'Sẵn sàng?', 'Ai được 5 điểm trước sẽ thắng. Bên sáng hát, bên kia im lặng. Với giọng hướng dẫn: nghe rồi hát lại nốt đó.', 'Bắt đầu', 'Chỉnh lại', 'Trang chủ', 'Tạm dừng', 'Tiếp tục', '{p} thắng!', 'Đấu lại', 'Nghe…', 'Hát đi!', 'Micrô đã bị ngắt. Hãy bắt đầu lại để bật.', 'Không tìm thấy micrô trên thiết bị này.', 'Micrô cần địa chỉ https.', 'Micrô bị chặn. Nếu bạn đang ở trong ứng dụng khác, hãy mở liên kết bằng Safari hoặc Chrome. Nếu không, hãy cho phép micrô trong cài đặt trang rồi thử lại.', 'Micrô không phản hồi. Hãy đóng các ứng dụng khác đang dùng micrô rồi thử lại.'],
+zh: ['中文', ABC, '红方', '蓝方', '两名玩家，手机放在中间。唱高音，球拍上升；唱低音，球拍下降。只在球飞向你时唱。', '球速', '慢', '普通', '快', '开始游戏', '语言', '示范声音：开', '示范声音：关', '{p}，你的低音', '用低而舒适的音唱“啊”，保持一秒。', '低音示例', '高音示例', '升高一个八度', '先听，再唱出最高音并保持。太难？可以移动你的八度。', '低一点', '高一点', '试听', '重来', '八度已设定', '准备好了吗？', '先得 5 分者获胜。亮的一方唱，另一方保持安静。有示范声音时：先听，再跟唱。', '开始', '重新校准', '首页', '暂停', '继续', '{p}获胜！', '再来一局', '听…', '唱！', '麦克风已断开。请重新开始以启用。', '此设备上未找到麦克风。', '麦克风需要 https 地址。', '麦克风被阻止。如果你在其他应用内，请用 Safari 或 Chrome 打开此链接；否则请在网站设置中允许麦克风，然后重试。', '麦克风没有响应。请关闭其他正在使用它的应用，然后重试。'],
+ja: ['日本語', 'ド ド♯ レ レ♯ ミ ファ ファ♯ ソ ソ♯ ラ ラ♯ シ', '赤', '青', '2人で遊びます。スマホを間に置いてください。高い声でラケットが上がり、低い声で下がります。ボールが自分に向かってくるときだけ歌いましょう。', 'ボールの速さ', 'ゆっくり', 'ふつう', 'はやい', 'プレイ', '言語', 'ガイド音声：オン', 'ガイド音声：オフ', '{p}の低い音', '低くて楽な高さで「あー」と歌い、1秒間のばしてください。', '低い声の例', '高い声の例', '1オクターブ上へ', 'よく聞いて、一番上の音を歌ってのばしてください。難しければオクターブをずらせます。', '低く', '高く', '聞く', 'やり直す', 'オクターブ設定完了', '準備はいい？', '先に5点取れば勝ち。明るい側が歌い、もう一方は静かに。ガイド音声があるときは、聞いてから同じ音を歌います。', 'スタート', '再調整', 'ホーム', '一時停止', '再開', '{p}の勝ち！', 'もう一度', '聞いて…', '歌って！', 'マイクが切断されました。もう一度始めてください。', 'マイクが見つかりません。', 'マイクにはhttpsのアドレスが必要です。', 'マイクがブロックされています。別のアプリ内で開いている場合は、SafariかChromeでこのリンクを開いてください。それ以外は、サイトの設定でマイクを許可してもう一度お試しください。', 'マイクが反応しません。マイクを使っている他のアプリを閉じて、もう一度お試しください。'],
+ko: ['한국어', '도 도♯ 레 레♯ 미 파 파♯ 솔 솔♯ 라 라♯ 시', '빨강', '파랑', '두 사람 사이에 휴대폰 하나를 놓으세요. 높은 소리를 내면 라켓이 올라가고, 낮은 소리를 내면 내려갑니다. 공이 내 쪽으로 올 때만 노래하세요.', '공 속도', '느리게', '보통', '빠르게', '시작하기', '언어', '안내 음성: 켜짐', '안내 음성: 꺼짐', '{p}, 낮은 음', '낮지만 편한 음으로 “아” 하고 1초 동안 유지하세요.', '낮은 목소리 예시', '높은 목소리 예시', '한 옥타브 위로', '듣고 나서 맨 위 음을 부르고 유지하세요. 어려우면 옥타브를 옮기세요.', '더 낮게', '더 높게', '듣기', '다시', '옥타브 설정 완료', '준비됐나요?', '먼저 5점을 얻으면 승리합니다. 밝은 쪽이 노래하고 다른 쪽은 조용히 하세요. 안내 음성이 나오면 듣고 따라 부르세요.', '출발', '다시 맞추기', '홈', '일시정지', '계속하기', '{p} 승리!', '다시 대결', '들어요…', '불러요!', '마이크가 끊겼습니다. 다시 시작해 주세요.', '이 기기에서 마이크를 찾을 수 없습니다.', '마이크를 쓰려면 https 주소가 필요합니다.', '마이크가 차단되었습니다. 다른 앱 안이라면 Safari나 Chrome에서 링크를 여세요. 아니면 사이트 설정에서 마이크를 허용하고 다시 시도하세요.', '마이크가 응답하지 않습니다. 마이크를 쓰는 다른 앱을 닫고 다시 시도하세요.'],
+};
+const store = { get(k) { try { return localStorage.getItem('voixpong-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('voixpong-' + k, v); } catch {} } };
+let lang = [store.get('lang'), ...(navigator.languages || [navigator.language])].map(l => (l || '').slice(0, 2).toLowerCase()).map(l => l === 'in' ? 'id' : l).find(l => Object.hasOwn(LANGS, l)) || 'en';
+let T, NAMES, NOTES;
+const say = (key, i) => T[key].replace('{p}', NAMES[i]);
+function setLang(l) {
+  lang = l; T = Object.fromEntries(KEYS.map((k, i) => [k, LANGS[l][i]]));
+  NAMES = [T.red, T.blue]; NOTES = T.notes.split(' ');
+  document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = T[e.dataset.t];
+  $('pause').setAttribute('aria-label', T.pause); $('lang').setAttribute('aria-label', T.language);
+}
 
 /* ---------- Hauteur de la voix (autocorrélation normalisée, méthode McLeod) ---------- */
 function detectPitch(input, sampleRate) {
@@ -146,7 +187,7 @@ async function openMic() {
   analyser = ac.createAnalyser(); analyser.fftSize = 4096;
   buf = new Float32Array(analyser.fftSize);
   ac.createMediaStreamSource(stream).connect(hp).connect(lp).connect(analyser);
-  stream.getAudioTracks()[0].onended = () => { closeMic(); home('Le micro a été coupé. Relance la partie pour le réactiver.'); };
+  stream.getAudioTracks()[0].onended = () => { closeMic(); home(T.micStopped); };
 }
 function closeMic() { stream?.getTracks().forEach(t => { t.onended = null; t.stop(); }); stream = analyser = null; resetVoice(); }
 function resetVoice() { voice.on = false; voice.level = 0; voice.hist = []; voice.jump = 0; }
@@ -179,8 +220,8 @@ function beep(freq, dur = .07, vol = .15) {
 }
 
 // Voix guide : un « aah » de synthèse (source riche + formants), qui glisse d'une note à la suivante.
-let guideOn = true, guideNodes = null;
-try { guideOn = localStorage.getItem('voixpong-guide') !== 'non'; } catch {}
+// Activée par défaut ; le choix du joueur est mémorisé.
+let guideOn = store.get('guide') !== 'non', guideNodes = null;
 function stopGuide() { if (guideNodes) { try { guideNodes.forEach(n => n.stop()); } catch {} guideNodes = null; muteUntil = Math.min(muteUntil, performance.now() + 150); } }
 function guideSing(notes, dur, delay = 0) {
   if (!ac) return;
@@ -222,10 +263,7 @@ function home(msg) {
   Object.assign(ball, { x: .5, y: .5, vx: .4, vy: .3, trail: [] }); turn = 1;
 }
 function micError(e) {
-  return e.name === 'NotFoundError' ? 'Aucun micro trouvé sur cet appareil.'
-    : e.name === 'InsecureError' ? 'Le micro exige une adresse en https. Ouvre le jeu dans Safari ou Chrome via un lien https.'
-    : e.name === 'NotAllowedError' ? 'Micro refusé. Si tu es dans l’appli Claude, ouvre ce lien dans Safari ou Chrome. Sinon, autorise le micro dans les réglages du site puis réessaie.'
-    : 'Le micro ne répond pas. Ferme les autres applis qui l’utilisent, puis réessaie.';
+  return T[{ NotFoundError: 'noMic', InsecureError: 'needHttps', NotAllowedError: 'denied' }[e.name] || 'micOther'];
 }
 
 /* ---------- Calibrage ---------- */
@@ -233,15 +271,15 @@ function calibrate(p) {
   Object.assign(cal, { p, step: 1, hold: 0, samples: [], done: 0 });
   stopGuide(); mode = 'calib'; turn = p; players[p].low = null; players[p].y = yOf(0); resetVoice();
   $('calib').dataset.p = p; $('calib').style.setProperty('--c', FIELD[p]);
-  $('ct').textContent = `${NAMES[p]}, ta note grave`;
-  $('cd').textContent = 'Chante « aaah » sur une note basse mais confortable, et tiens-la une seconde.';
+  $('ct').textContent = say('lowT', p);
+  $('cd').textContent = T.lowD;
   $('tools').hidden = true; $('examples').hidden = false; $('note').textContent = '–'; $('bar').firstElementChild.style.width = 0;
   show('calib');
 }
 function toTop() {
   cal.step = 2; cal.hold = 0;
-  $('ct').textContent = 'Monte d’une octave';
-  $('cd').textContent = 'Écoute, puis chante la note du haut et tiens-la. Trop dur ? Décale ton octave.';
+  $('ct').textContent = T.upT;
+  $('cd').textContent = T.upD;
   $('tools').hidden = false; $('examples').hidden = true; navigator.vibrate?.(40); playOctave(.3);
 }
 function playOctave(delay = 0) { const low = players[cal.p].low; guideSing([low, low + OCT], .8, delay); }
@@ -263,8 +301,8 @@ function calibTick(dt, now) {
     const near = voice.on && voice.midi >= P.low + OCT - 1;
     cal.hold = clamp(cal.hold + (near ? dt / .6 : -dt), 0, 1);
     if (cal.hold === 1) {
-      cal.done = now + 1100; $('ct').textContent = 'Octave réglée';
-      $('cd').textContent = `De ${noteName(P.low)} à ${noteName(P.low + OCT)}, 12 demi-tons.`;
+      cal.done = now + 1100; $('ct').textContent = T.okT;
+      $('cd').textContent = `${noteName(P.low)} – ${noteName(P.low + OCT)}`;
       $('tools').hidden = true; navigator.vibrate?.([40, 60, 40]);
     }
   }
@@ -274,7 +312,8 @@ function shift(s) { const P = players[cal.p]; P.low = clamp(P.low + s, 36, 72); 
 
 /* ---------- Partie ---------- */
 function menu(kind, title, text, action) { mode = kind; $('mt').textContent = title; $('md').textContent = text; $('go').textContent = action; show('menu'); }
-function ready() { menu('ready', 'Prêts ?', `Premier à ${WIN} points. La moitié éclairée chante, l’autre se tait. La voix guide chante la note à reproduire : écoute, puis chante.`, 'C’est parti'); }
+function ready() { menu('ready', T.readyT, T.readyD, T.go); }
+const scoreLine = () => `${NAMES[0]} ${players[0].score} – ${players[1].score} ${NAMES[1]}`;
 function newGame() { players.forEach(p => { p.score = 0; p.y = .5; }); firstServe = Math.random() < .5 ? 0 : 1; serves = 0; mode = 'play'; show(); newBall(); }
 // Note qui place la raquette là où la balle va arriver, rebonds compris.
 function findTarget(travel) {
@@ -285,14 +324,14 @@ function findTarget(travel) {
   target = { t, note: players[turn].low + OCT * t };
 }
 function guideServe(delay) { serve = guideOn ? 2.4 : 1.8; if (guideOn) guideSing([target.note], .7, delay); }
-function showGuide() { $('guide').textContent = guideOn ? 'Voix guide : activée' : 'Voix guide : coupée'; $('guide').setAttribute('aria-pressed', guideOn); }
+function showGuide() { for (const b of document.querySelectorAll('.guide')) { b.textContent = guideOn ? T.guideOn : T.guideOff; b.setAttribute('aria-pressed', guideOn); } }
 function newBall() {
   turn = (firstServe + serves++) % 2; silent = 0; resetVoice();
   cross = +document.querySelector('[name=speed]:checked').value;
   Object.assign(ball, { x: .5, y: .5, vx: 0, vy: 0, trail: [] });
   nextTravel = (Math.random() * .7 + .15) * (Math.random() < .5 ? -1 : 1);
   findTarget(nextTravel); guideServe(.35);
-  $('live').textContent = `${players[0].score} à ${players[1].score}. ${NAMES[turn]}, à toi.`;
+  $('live').textContent = `${scoreLine()}. ${NAMES[turn]}: ${T.sing}`;
 }
 function launch(dir, travel) { ball.vx = dir / cross; ball.vy = travel / cross; }
 function follow(P, dt) {
@@ -327,7 +366,7 @@ function playTick(dt) {
     navigator.vibrate?.(90);
     if (players[w].score >= WIN) {
       $('live').textContent = '';
-      menu('over', `${NAMES[w]} gagne !`, `Score final : Rouge ${players[0].score}, Bleu ${players[1].score}.`, 'Revanche');
+      menu('over', say('wins', w), scoreLine(), T.rematch);
     } else newBall();
   }
 }
@@ -337,7 +376,7 @@ function demo(dt, now) {
   move(dt);
   if (turn ? ball.x > 1 - PX - .025 : ball.x < PX + .025) { ball.vx = (turn ? -1 : 1) * .4; ball.vy = (Math.random() - .5) * .8; turn = 1 - turn; }
 }
-function pause() { if (mode === 'play') { stopGuide(); menu('pause', 'Pause', `Rouge ${players[0].score}, Bleu ${players[1].score}`, 'Reprendre'); } }
+function pause() { if (mode === 'play') { stopGuide(); menu('pause', T.pause, scoreLine(), T.resume); } }
 
 /* ---------- Dessin ---------- */
 const cv = $('cv'), g = cv.getContext('2d'); let W = 0, H = 0; const dim = [0, 0];
@@ -346,7 +385,7 @@ function size() {
   cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
 }
 const font = px => `400 ${px}px "Lilita One",Rubik,sans-serif`;
-function text(s, x, y, px, color, align = 'center') { g.font = font(px); g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function text(s, x, y, px, color, align = 'center', max = 1e4) { g.font = font(px); g.font = font(px * Math.min(1, max / g.measureText(s).width)); g.direction = lang === 'ar' ? 'rtl' : 'ltr'; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); }
 function pill(x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); }
 function face(i) {
   const P = players[i], w = clamp(W * .1, 30, 64), h = PH * H, x = i ? W * (1 - PX) : W * PX, y = P.y * H, s = i ? -1 : 1;
@@ -403,8 +442,8 @@ function draw() {
   const listening = guideOn && performance.now() < muteUntil;
   if (mode === 'play' && (serve > 0 || listening || silent > .5)) {
     const px = clamp(W * .065, 22, 44), x = W * (turn ? .7 : .3);
-    text(serve > 0 ? `${NAMES[turn]},` : listening ? 'Écoute…' : 'Chante !', x, H * .8, px, '#fff');
-    if (serve > 0) text(listening ? 'écoute…' : 'chante !', x, H * .8 + px * 1.05, px, '#fff');
+    text(serve > 0 ? NAMES[turn] : listening ? T.listen : T.sing, x, H * .8, px, '#fff', 'center', W * .38);
+    if (serve > 0) text(listening ? T.listen : T.sing, x, H * .8 + px * 1.05, px, '#fff', 'center', W * .38);
   }
 }
 
@@ -431,7 +470,8 @@ $('up').onclick = () => shift(1);
 $('hear').onclick = () => playOctave();
 $('exLow').onclick = () => guideSing([45], 1.2);
 $('exHigh').onclick = () => guideSing([57], 1.2);
-$('guide').onclick = () => { guideOn = !guideOn; showGuide(); try { localStorage.setItem('voixpong-guide', guideOn ? 'oui' : 'non'); } catch {} };
+for (const b of document.querySelectorAll('.guide')) b.onclick = () => { guideOn = !guideOn; showGuide(); store.set('guide', guideOn ? 'oui' : 'non'); };
+$('lang').onchange = () => { setLang($('lang').value); store.set('lang', lang); showGuide(); $('err').hidden = true; };
 $('redo').onclick = () => calibrate(cal.p);
 $('pause').onclick = pause;
 $('go').onclick = () => { ac?.resume(); if (mode === 'pause') { mode = 'play'; show(); if (serve > 0) guideServe(.1); } else newGame(); };
@@ -439,7 +479,8 @@ $('recal').onclick = () => calibrate(0);
 $('quit').onclick = () => { stopGuide(); closeMic(); lock?.release?.().catch(() => {}); home(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (stream) { ac?.resume(); keepAwake(); } });
 addEventListener('resize', size);
-size(); showGuide(); home(); requestAnimationFrame(frame);
+for (const l in LANGS) $('lang').add(new Option(LANGS[l][0], l, false, l === lang));
+size(); setLang(lang); showGuide(); home(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
