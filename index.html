@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voix Pong</title>
-<meta name="claude:search" content="Jeu de Pong à deux sur un seul téléphone, contrôlé par la voix. Chaque joueur calibre sa propre octave, puis monte ou descend sa raquette en chantant plus aigu ou plus grave. Une voix guide peut chanter la note à reproduire. Interface en 20 langues. Terrain rouge et bleu, raquettes à visage qui ouvrent la bouche. Voice-controlled two-player Pong, pitch game, singing game.">
+<meta name="claude:search" content="Jeu de Pong à deux sur un seul téléphone, contrôlé par la voix. Chaque joueur calibre sa propre octave, puis monte ou descend sa raquette en chantant plus aigu ou plus grave. Une voix guide peut chanter la note à reproduire. Mode en ligne à deux téléphones avec un code. Interface en 20 langues. Terrain rouge et bleu, raquettes à visage qui ouvrent la bouche. Voice-controlled two-player Pong, pitch game, singing game.">
 <meta name="theme-color" content="#1b1033">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,7 +34,10 @@ fieldset label{flex:1;position:relative}
 fieldset input{position:absolute;opacity:0;inset:0}
 fieldset span{display:grid;place-items:center;min-height:44px;border-radius:14px;background:#ece8f5;font-size:15px}
 fieldset input:checked+span{background:var(--ink);color:#fff}
-#err{background:#ffe1da;border-radius:14px;padding:12px;text-align:left;font-size:15px}
+.duo,#waiting{display:grid;gap:14px}
+#code{width:0;font:600 18px Rubik,system-ui,sans-serif;min-height:48px;border:2px solid #cfc6e4;border-radius:16px;padding:0 10px;text-align:center;text-transform:uppercase;color:var(--ink);background:#fff}#code::placeholder{text-transform:none;font-size:15px;color:#6b5f8a}#code:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#bigcode{font:400 54px/1 "Lilita One",Rubik,sans-serif;letter-spacing:.12em;padding-left:.12em;-webkit-user-select:text;user-select:text}
+.err{background:#ffe1da;border-radius:14px;padding:12px;text-align:left;font-size:15px}
 #calib{align-items:end}
 #calib[data-p="0"]{justify-items:right}#calib[data-p="1"]{justify-items:left}
 #calib .card{width:min(68%,400px);padding:16px;gap:10px}
@@ -45,7 +48,7 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
 #pause{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:48px;padding:0;background:var(--ink);display:grid;place-items:center}
 #pause::before{content:"";width:14px;height:18px;border:solid #fff;border-width:0 5px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-height:480px){.card{gap:9px;padding:14px 18px}#home .card{width:min(100%,640px);gap:7px;padding:10px 18px}#home h1{font-size:30px}#calib{align-items:safe center}button.main{min-height:50px}#calib .card{width:min(56%,400px)}#menu .card{width:min(100%,480px)}}
+@media(max-height:480px){.card{gap:9px;padding:14px 18px}#home .card{width:min(100%,640px);gap:7px;padding:10px 18px}#home h1{font-size:30px}#online .card{width:min(100%,640px)}.duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.duo p{grid-column:1/-1}#calib{align-items:safe center}button.main{min-height:50px}#calib .card{width:min(56%,400px)}#menu .card{width:min(100%,480px)}}
 </style>
 </head>
 <body>
@@ -62,10 +65,27 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
     <label><input type="radio" name="speed" id="s2" value="1.9"><span data-t="fast"></span></label>
   </fieldset>
   <div class="row"><button class="guide"></button><select id="lang"></select></div>
-  <p id="err" role="alert" hidden></p>
-  <button class="main" id="start" data-t="play"></button>
+  <p id="err" class="err" role="alert" hidden></p>
+  <div class="duo"><button class="main" id="start" data-t="play"></button>
+  <button id="toOnline" data-t="online"></button></div>
   <claude-share></claude-share>
 </div></main>
+
+<section id="online" class="screen" hidden><div class="card">
+  <h2 data-t="online"></h2>
+  <p id="oerr" class="err" role="alert" hidden></p>
+  <div id="lobby" class="duo">
+    <p data-t="onlineD"></p>
+    <button class="main" id="create" data-t="create"></button>
+    <form id="joinForm" class="row"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" dir="ltr"><button data-t="join"></button></form>
+  </div>
+  <div id="waiting" hidden>
+    <div id="bigcode" dir="ltr"></div>
+    <p id="ostatus" role="status"></p>
+    <button class="main" id="share" data-t="share"></button>
+  </div>
+  <button id="back" data-t="home"></button>
+</div></section>
 
 <section id="calib" class="screen" hidden><div class="card">
   <h2 id="ct"></h2>
@@ -124,16 +144,40 @@ zh: ['中文', ABC, '红方', '蓝方', '两名玩家，手机放在中间。唱
 ja: ['日本語', 'ド ド♯ レ レ♯ ミ ファ ファ♯ ソ ソ♯ ラ ラ♯ シ', '赤', '青', '2人で遊びます。スマホを間に置いてください。高い声でラケットが上がり、低い声で下がります。ボールが自分に向かってくるときだけ歌いましょう。', 'ボールの速さ', 'ゆっくり', 'ふつう', 'はやい', 'プレイ', '言語', 'ガイド音声：オン', 'ガイド音声：オフ', '{p}の低い音', '低くて楽な高さで「あー」と歌い、1秒間のばしてください。', '低い声の例', '高い声の例', '1オクターブ上へ', 'よく聞いて、一番上の音を歌ってのばしてください。難しければオクターブをずらせます。', '低く', '高く', '聞く', 'やり直す', 'オクターブ設定完了', '準備はいい？', '先に5点取れば勝ち。明るい側が歌い、もう一方は静かに。ガイド音声があるときは、聞いてから同じ音を歌います。', 'スタート', '再調整', 'ホーム', '一時停止', '再開', '{p}の勝ち！', 'もう一度', '聞いて…', '歌って！', 'マイクが切断されました。もう一度始めてください。', 'マイクが見つかりません。', 'マイクにはhttpsのアドレスが必要です。', 'マイクがブロックされています。別のアプリ内で開いている場合は、SafariかChromeでこのリンクを開いてください。それ以外は、サイトの設定でマイクを許可してもう一度お試しください。', 'マイクが反応しません。マイクを使っている他のアプリを閉じて、もう一度お試しください。'],
 ko: ['한국어', '도 도♯ 레 레♯ 미 파 파♯ 솔 솔♯ 라 라♯ 시', '빨강', '파랑', '두 사람 사이에 휴대폰 하나를 놓으세요. 높은 소리를 내면 라켓이 올라가고, 낮은 소리를 내면 내려갑니다. 공이 내 쪽으로 올 때만 노래하세요.', '공 속도', '느리게', '보통', '빠르게', '시작하기', '언어', '안내 음성: 켜짐', '안내 음성: 꺼짐', '{p}, 낮은 음', '낮지만 편한 음으로 “아” 하고 1초 동안 유지하세요.', '낮은 목소리 예시', '높은 목소리 예시', '한 옥타브 위로', '듣고 나서 맨 위 음을 부르고 유지하세요. 어려우면 옥타브를 옮기세요.', '더 낮게', '더 높게', '듣기', '다시', '옥타브 설정 완료', '준비됐나요?', '먼저 5점을 얻으면 승리합니다. 밝은 쪽이 노래하고 다른 쪽은 조용히 하세요. 안내 음성이 나오면 듣고 따라 부르세요.', '출발', '다시 맞추기', '홈', '일시정지', '계속하기', '{p} 승리!', '다시 대결', '들어요…', '불러요!', '마이크가 끊겼습니다. 다시 시작해 주세요.', '이 기기에서 마이크를 찾을 수 없습니다.', '마이크를 쓰려면 https 주소가 필요합니다.', '마이크가 차단되었습니다. 다른 앱 안이라면 Safari나 Chrome에서 링크를 여세요. 아니면 사이트 설정에서 마이크를 허용하고 다시 시도하세요.', '마이크가 응답하지 않습니다. 마이크를 쓰는 다른 앱을 닫고 다시 시도하세요.'],
 };
+// Textes du mode en ligne, même principe.
+const NET_KEYS = 'online onlineD create codeL join share copied waitFriend connecting notFound netErr foundT foundD calBtn left you'.split(' ');
+const NET = {
+fr: ['Jouer en ligne', 'Chacun sur son téléphone. Crée une partie et envoie le lien, ou entre le code reçu.', 'Créer une partie', 'Code de la partie', 'Rejoindre', 'Envoyer le lien', 'Lien copié', 'En attente de l’autre joueur… Garde cette page ouverte.', 'Connexion…', 'Partie introuvable. Vérifie le code et demande à l’autre joueur de garder la page ouverte.', 'Connexion impossible. Vérifie ta connexion ou essaie un autre réseau, puis réessaie.', 'Vous êtes connectés !', 'Règle ta voix. La partie démarre quand vous êtes prêts tous les deux.', 'Régler ma voix', 'La connexion avec l’autre joueur est coupée.', 'Toi'],
+en: ['Play online', 'Each on your own phone. Create a game and send the link, or enter the code you received.', 'Create a game', 'Game code', 'Join', 'Send the link', 'Link copied', 'Waiting for the other player… Keep this page open.', 'Connecting…', 'Game not found. Check the code and ask the other player to keep the page open.', 'Could not connect. Check your connection or try another network, then try again.', 'You are connected!', 'Set up your voice. The game starts when you are both ready.', 'Set up my voice', 'The connection to the other player was lost.', 'You'],
+es: ['Jugar en línea', 'Cada uno en su teléfono. Crea una partida y envía el enlace, o introduce el código recibido.', 'Crear partida', 'Código de la partida', 'Unirse', 'Enviar el enlace', 'Enlace copiado', 'Esperando al otro jugador… Deja esta página abierta.', 'Conectando…', 'Partida no encontrada. Comprueba el código y pide al otro jugador que deje la página abierta.', 'No se pudo conectar. Comprueba tu conexión o prueba otra red y reinténtalo.', '¡Estáis conectados!', 'Ajusta tu voz. La partida empieza cuando los dos estéis listos.', 'Ajustar mi voz', 'Se ha perdido la conexión con el otro jugador.', 'Tú'],
+pt: ['Jogar online', 'Cada um no seu celular. Crie uma partida e envie o link, ou digite o código recebido.', 'Criar partida', 'Código da partida', 'Entrar', 'Enviar o link', 'Link copiado', 'Esperando o outro jogador… Deixe esta página aberta.', 'Conectando…', 'Partida não encontrada. Confira o código e peça ao outro jogador para deixar a página aberta.', 'Não foi possível conectar. Verifique sua conexão ou tente outra rede.', 'Vocês estão conectados!', 'Ajuste sua voz. A partida começa quando os dois estiverem prontos.', 'Ajustar minha voz', 'A conexão com o outro jogador caiu.', 'Você'],
+it: ['Gioca online', 'Ognuno sul proprio telefono. Crea una partita e invia il link, oppure inserisci il codice ricevuto.', 'Crea una partita', 'Codice della partita', 'Entra', 'Invia il link', 'Link copiato', 'In attesa dell’altro giocatore… Tieni aperta questa pagina.', 'Connessione…', 'Partita non trovata. Controlla il codice e chiedi all’altro giocatore di tenere aperta la pagina.', 'Connessione non riuscita. Controlla la rete o provane un’altra, poi riprova.', 'Siete connessi!', 'Regola la tua voce. La partita inizia quando siete pronti entrambi.', 'Regola la mia voce', 'La connessione con l’altro giocatore è caduta.', 'Tu'],
+de: ['Online spielen', 'Jeder am eigenen Handy. Erstelle ein Spiel und schick den Link, oder gib den erhaltenen Code ein.', 'Spiel erstellen', 'Spielcode', 'Beitreten', 'Link senden', 'Link kopiert', 'Warten auf den anderen Spieler… Lass diese Seite offen.', 'Verbinden…', 'Spiel nicht gefunden. Prüfe den Code und bitte den anderen Spieler, die Seite offen zu lassen.', 'Verbindung nicht möglich. Prüfe deine Verbindung oder versuche ein anderes Netz.', 'Ihr seid verbunden!', 'Stelle deine Stimme ein. Das Spiel startet, wenn ihr beide bereit seid.', 'Stimme einstellen', 'Die Verbindung zum anderen Spieler ist abgebrochen.', 'Du'],
+nl: ['Online spelen', 'Ieder op een eigen telefoon. Maak een spel en stuur de link, of vul de ontvangen code in.', 'Spel maken', 'Spelcode', 'Meedoen', 'Link sturen', 'Link gekopieerd', 'Wachten op de andere speler… Houd deze pagina open.', 'Verbinden…', 'Spel niet gevonden. Controleer de code en vraag de andere speler de pagina open te houden.', 'Verbinden mislukt. Controleer je verbinding of probeer een ander netwerk.', 'Jullie zijn verbonden!', 'Stel je stem in. Het spel begint als jullie allebei klaar zijn.', 'Mijn stem instellen', 'De verbinding met de andere speler is verbroken.', 'Jij'],
+pl: ['Graj online', 'Każdy na swoim telefonie. Utwórz grę i wyślij link albo wpisz otrzymany kod.', 'Utwórz grę', 'Kod gry', 'Dołącz', 'Wyślij link', 'Link skopiowany', 'Czekamy na drugiego gracza… Nie zamykaj tej strony.', 'Łączenie…', 'Nie znaleziono gry. Sprawdź kod i poproś drugiego gracza, by nie zamykał strony.', 'Nie udało się połączyć. Sprawdź połączenie lub spróbuj innej sieci.', 'Połączono!', 'Ustaw swój głos. Gra zacznie się, gdy oboje będziecie gotowi.', 'Ustaw mój głos', 'Utracono połączenie z drugim graczem.', 'Ty'],
+ro: ['Joacă online', 'Fiecare pe telefonul lui. Creează o partidă și trimite linkul sau introdu codul primit.', 'Creează o partidă', 'Codul partidei', 'Intră', 'Trimite linkul', 'Link copiat', 'Se așteaptă celălalt jucător… Ține pagina deschisă.', 'Se conectează…', 'Partida nu a fost găsită. Verifică codul și roagă-l pe celălalt jucător să țină pagina deschisă.', 'Conectare eșuată. Verifică conexiunea sau încearcă altă rețea.', 'Sunteți conectați!', 'Reglează-ți vocea. Partida începe când sunteți gata amândoi.', 'Reglează vocea mea', 'Conexiunea cu celălalt jucător s-a pierdut.', 'Tu'],
+sv: ['Spela online', 'Var och en på sin telefon. Skapa ett spel och skicka länken, eller ange koden du fått.', 'Skapa spel', 'Spelkod', 'Gå med', 'Skicka länken', 'Länken kopierad', 'Väntar på den andra spelaren… Håll sidan öppen.', 'Ansluter…', 'Spelet hittades inte. Kontrollera koden och be den andra spelaren hålla sidan öppen.', 'Det gick inte att ansluta. Kontrollera anslutningen eller prova ett annat nät.', 'Ni är anslutna!', 'Ställ in din röst. Spelet börjar när ni båda är redo.', 'Ställ in min röst', 'Anslutningen till den andra spelaren bröts.', 'Du'],
+ru: ['Играть онлайн', 'Каждый на своём телефоне. Создайте игру и отправьте ссылку или введите полученный код.', 'Создать игру', 'Код игры', 'Войти', 'Отправить ссылку', 'Ссылка скопирована', 'Ждём второго игрока… Не закрывайте страницу.', 'Подключение…', 'Игра не найдена. Проверьте код и попросите второго игрока не закрывать страницу.', 'Не удалось подключиться. Проверьте соединение или попробуйте другую сеть.', 'Вы подключены!', 'Настройте голос. Игра начнётся, когда оба будут готовы.', 'Настроить голос', 'Связь со вторым игроком потеряна.', 'Вы'],
+uk: ['Грати онлайн', 'Кожен на своєму телефоні. Створіть гру й надішліть посилання або введіть отриманий код.', 'Створити гру', 'Код гри', 'Увійти', 'Надіслати посилання', 'Посилання скопійовано', 'Чекаємо на іншого гравця… Не закривайте сторінку.', 'З’єднання…', 'Гру не знайдено. Перевірте код і попросіть іншого гравця не закривати сторінку.', 'Не вдалося з’єднатися. Перевірте з’єднання або спробуйте іншу мережу.', 'Вас з’єднано!', 'Налаштуйте голос. Гра почнеться, коли обоє будете готові.', 'Налаштувати голос', 'Зв’язок з іншим гравцем втрачено.', 'Ви'],
+tr: ['Çevrimiçi oyna', 'Herkes kendi telefonunda. Oyun kurup bağlantıyı gönder ya da aldığın kodu gir.', 'Oyun kur', 'Oyun kodu', 'Katıl', 'Bağlantıyı gönder', 'Bağlantı kopyalandı', 'Diğer oyuncu bekleniyor… Bu sayfayı açık tut.', 'Bağlanıyor…', 'Oyun bulunamadı. Kodu kontrol et ve diğer oyuncudan sayfayı açık tutmasını iste.', 'Bağlanılamadı. Bağlantını kontrol et veya başka bir ağ dene.', 'Bağlandınız!', 'Sesini ayarla. İkiniz de hazır olunca oyun başlar.', 'Sesimi ayarla', 'Diğer oyuncuyla bağlantı koptu.', 'Sen'],
+ar: ['العب عبر الإنترنت', 'كل لاعب على هاتفه. أنشئ مباراة وأرسل الرابط، أو أدخل الرمز الذي وصلك.', 'إنشاء مباراة', 'رمز المباراة', 'انضمام', 'إرسال الرابط', 'تم نسخ الرابط', 'في انتظار اللاعب الآخر… أبقِ هذه الصفحة مفتوحة.', 'جارٍ الاتصال…', 'لم يُعثر على المباراة. تحقق من الرمز واطلب من اللاعب الآخر إبقاء الصفحة مفتوحة.', 'تعذر الاتصال. تحقق من اتصالك أو جرّب شبكة أخرى.', 'تم الاتصال بينكما!', 'اضبط صوتك. تبدأ المباراة عندما يكون كلاكما مستعدًا.', 'ضبط صوتي', 'انقطع الاتصال باللاعب الآخر.', 'أنت'],
+hi: ['ऑनलाइन खेलें', 'हर कोई अपने फ़ोन पर। खेल बनाकर लिंक भेजें, या मिला हुआ कोड डालें।', 'खेल बनाएँ', 'खेल का कोड', 'शामिल हों', 'लिंक भेजें', 'लिंक कॉपी हो गया', 'दूसरे खिलाड़ी का इंतज़ार… यह पेज खुला रखें।', 'कनेक्ट हो रहा है…', 'खेल नहीं मिला। कोड जाँचें और दूसरे खिलाड़ी से पेज खुला रखने को कहें।', 'कनेक्ट नहीं हो सका। अपना कनेक्शन जाँचें या दूसरा नेटवर्क आज़माएँ।', 'आप दोनों जुड़ गए!', 'अपनी आवाज़ सेट करें। दोनों के तैयार होते ही खेल शुरू होगा।', 'मेरी आवाज़ सेट करें', 'दूसरे खिलाड़ी से कनेक्शन टूट गया।', 'आप'],
+id: ['Main online', 'Masing-masing di ponsel sendiri. Buat permainan dan kirim tautannya, atau masukkan kode yang diterima.', 'Buat permainan', 'Kode permainan', 'Gabung', 'Kirim tautan', 'Tautan disalin', 'Menunggu pemain lain… Biarkan halaman ini terbuka.', 'Menghubungkan…', 'Permainan tidak ditemukan. Periksa kodenya dan minta pemain lain membiarkan halaman terbuka.', 'Gagal terhubung. Periksa koneksimu atau coba jaringan lain.', 'Kalian terhubung!', 'Atur suaramu. Permainan dimulai saat kalian berdua siap.', 'Atur suaraku', 'Koneksi dengan pemain lain terputus.', 'Kamu'],
+vi: ['Chơi trực tuyến', 'Mỗi người một điện thoại. Tạo ván rồi gửi liên kết, hoặc nhập mã bạn nhận được.', 'Tạo ván', 'Mã ván chơi', 'Tham gia', 'Gửi liên kết', 'Đã sao chép liên kết', 'Đang chờ người chơi kia… Hãy giữ trang này mở.', 'Đang kết nối…', 'Không tìm thấy ván chơi. Hãy kiểm tra mã và nhờ người kia giữ trang mở.', 'Không thể kết nối. Hãy kiểm tra mạng hoặc thử mạng khác.', 'Đã kết nối!', 'Hãy chỉnh giọng của bạn. Ván chơi bắt đầu khi cả hai sẵn sàng.', 'Chỉnh giọng của tôi', 'Đã mất kết nối với người chơi kia.', 'Bạn'],
+zh: ['在线对战', '每人用自己的手机。创建对局并发送链接，或输入收到的代码。', '创建对局', '对局代码', '加入', '发送链接', '链接已复制', '正在等待另一位玩家… 请保持此页面打开。', '正在连接…', '找不到对局。请检查代码，并让对方保持页面打开。', '无法连接。请检查网络或换一个网络后重试。', '已连接！', '请校准你的声音。双方都准备好后开始。', '校准我的声音', '与另一位玩家的连接已断开。', '你'],
+ja: ['オンラインで遊ぶ', 'それぞれのスマホで遊びます。ゲームを作ってリンクを送るか、届いたコードを入力してください。', 'ゲームを作る', 'ゲームコード', '参加', 'リンクを送る', 'リンクをコピーしました', '相手を待っています… このページを開いたままにしてください。', '接続中…', 'ゲームが見つかりません。コードを確認し、相手にページを開いたままにしてもらってください。', '接続できません。通信状況を確認するか、別のネットワークをお試しください。', 'つながりました！', '声を調整してください。2人の準備ができたら始まります。', '声を調整する', '相手との接続が切れました。', 'あなた'],
+ko: ['온라인으로 하기', '각자 자기 휴대폰으로 합니다. 게임을 만들어 링크를 보내거나, 받은 코드를 입력하세요.', '게임 만들기', '게임 코드', '참가', '링크 보내기', '링크를 복사했습니다', '상대를 기다리는 중… 이 페이지를 열어 두세요.', '연결 중…', '게임을 찾을 수 없습니다. 코드를 확인하고 상대에게 페이지를 열어 두라고 하세요.', '연결할 수 없습니다. 연결 상태를 확인하거나 다른 네트워크를 사용해 보세요.', '연결되었습니다!', '목소리를 맞추세요. 둘 다 준비되면 게임이 시작됩니다.', '내 목소리 맞추기', '상대와의 연결이 끊겼습니다.', '나'],
+};
 const store = { get(k) { try { return localStorage.getItem('voixpong-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('voixpong-' + k, v); } catch {} } };
 let lang = [store.get('lang'), ...(navigator.languages || [navigator.language])].map(l => (l || '').slice(0, 2).toLowerCase()).map(l => l === 'in' ? 'id' : l).find(l => Object.hasOwn(LANGS, l)) || 'en';
 let T, NAMES, NOTES;
 const say = (key, i) => T[key].replace('{p}', NAMES[i]);
 function setLang(l) {
-  lang = l; T = Object.fromEntries(KEYS.map((k, i) => [k, LANGS[l][i]]));
+  lang = l; T = Object.fromEntries(KEYS.map((k, i) => [k, LANGS[l][i]]).concat(NET_KEYS.map((k, i) => [k, NET[l][i]])));
   NAMES = [T.red, T.blue]; NOTES = T.notes.split(' ');
   document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = T[e.dataset.t];
-  $('pause').setAttribute('aria-label', T.pause); $('lang').setAttribute('aria-label', T.language);
+  $('pause').setAttribute('aria-label', T.pause); $('code').placeholder = T.codeL; $('code').setAttribute('aria-label', T.codeL); $('lang').setAttribute('aria-label', T.language);
 }
 
 /* ---------- Hauteur de la voix (autocorrélation normalisée, méthode McLeod) ---------- */
@@ -256,14 +300,136 @@ const cal = { p: 0, step: 1, hold: 0, samples: [], done: 0, only: false };
 let lock;
 async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch {} }
 
-function show(id) { for (const s of ['home', 'calib', 'menu']) $(s).hidden = s !== id; $('pause').hidden = mode !== 'play'; }
+function show(id) { for (const s of ['home', 'calib', 'menu', 'online']) $(s).hidden = s !== id; $('pause').hidden = mode !== 'play'; }
 function home(msg) {
+  netClose();
   mode = 'home'; show('home'); players.forEach(p => p.score = 0);
   $('err').hidden = !msg; $('err').textContent = msg || '';
   Object.assign(ball, { x: .5, y: .5, vx: .4, vy: .3, trail: [] }); turn = 1;
 }
 function micError(e) {
   return T[{ NotFoundError: 'noMic', InsecureError: 'needHttps', NotAllowedError: 'denied' }[e.name] || 'micOther'];
+}
+
+/* ---------- En ligne ---------- */
+// Liaison directe entre les deux téléphones (WebRTC). Le serveur public de PeerJS ne sert qu'à les mettre en relation.
+// L'hôte est Rouge : il sert et compte les points. Chaque téléphone juge les balles qui arrivent sur SA raquette ;
+// en face, la balle attend sur la ligne le temps que le résultat arrive : personne ne perd de point à cause du réseau.
+const net = { me: null, peer: null, conn: null, code: '', ready: [false, false], remote: { y: .5, mouth: 0 }, wait: null, missed: false, seen: 0, tick: 0, sent: 0, until: 0, timers: [] };
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', cleanCode = s => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+const online = () => net.me !== null, mine = () => !online() || turn === net.me;
+const num = (v, a, b, d) => Number.isFinite(v) ? clamp(v, a, b) : d;
+const send = m => { if (net.conn?.open) net.conn.send(m); };
+const later = (f, ms) => { net.timers.push(setTimeout(f, ms)); };
+let peerLib;
+function loadPeer() {
+  return peerLib ||= new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = 'peerjs.min.js'; s.onload = ok;
+    s.onerror = () => { peerLib = null; s.remove(); no(new Error('peerjs')); };
+    document.head.append(s);
+  });
+}
+function netClose() {
+  net.timers.forEach(clearTimeout); clearInterval(net.beat);
+  const { peer, conn } = net;
+  Object.assign(net, { me: null, starting: false, peer: null, conn: null, ready: [false, false], wait: null, missed: false, timers: [] });
+  conn?.close(); peer?.destroy();
+}
+function openOnline(msg = '', code = '') {
+  netClose(); mode = 'online'; show('online');
+  $('lobby').hidden = false; $('waiting').hidden = true; $('code').value = code;
+  $('oerr').hidden = !msg; $('oerr').textContent = msg;
+}
+function waiting(text, code) {
+  $('lobby').hidden = $('oerr').hidden = true; $('waiting').hidden = false;
+  $('bigcode').hidden = $('share').hidden = !code; $('bigcode').textContent = code || ''; $('ostatus').textContent = text;
+}
+async function startPeer(id, onOpen, onError) {
+  try { await loadPeer(); } catch { openOnline(T.netErr); return; }
+  if (!net.starting) return;
+  net.starting = false;
+  const peer = net.peer = id ? new Peer(id) : new Peer(), live = () => net.peer === peer;
+  let opened = false;
+  peer.on('open', () => { if (live()) { opened = true; onOpen(peer); } });
+  // Si le téléphone a quitté la page pour envoyer le lien, on se remet en relation au retour.
+  peer.on('disconnected', () => { if (live() && !net.conn) later(() => { if (live() && peer.disconnected && !peer.destroyed) peer.reconnect(); }, 1500); });
+  peer.on('error', e => {
+    if (!live() || net.conn || onError(e, peer)) return;
+    if (!opened || peer.destroyed || e.type === 'browser-incompatible') openOnline(T.netErr);
+  });
+  return peer;
+}
+async function hostGame() {
+  netClose(); net.starting = true;
+  net.code = [...crypto.getRandomValues(new Uint32Array(5))].map(n => ALPHA[n % ALPHA.length]).join('');
+  waiting(T.connecting);
+  const peer = await startPeer('voixpong-' + net.code, () => waiting(T.waitFriend, net.code), e => { if (e.type === 'unavailable-id') { hostGame(); return true; } });
+  peer?.on('connection', c => c.on('open', () => { if (net.peer !== peer || net.conn) c.close(); else linked(c, 0); }));
+}
+function joinGame(code) {
+  netClose(); net.starting = true; net.code = code; net.until = performance.now() + 60000;
+  waiting(T.connecting);
+  const attempt = peer => {
+    if (net.peer !== peer || net.conn) return;
+    if (performance.now() > net.until) { openOnline(net.tried ? T.netErr : T.notFound, code); return; }
+    const c = peer.connect('voixpong-' + code, { reliable: true, serialization: 'json' });
+    if (!c) { later(() => attempt(peer), 2500); return; }
+    net.tried = true;
+    c.on('open', () => { if (net.peer !== peer || net.conn) c.close(); else linked(c, 1); });
+    clearTimeout(net.retry);
+    net.retry = setTimeout(() => { if (net.peer === peer && !net.conn) { c.close(); attempt(peer); } }, 20000);
+    net.timers.push(net.retry);
+  };
+  startPeer(null, peer => { if (!net.tried) attempt(peer); }, (e, peer) => {
+    if (e.type !== 'peer-unavailable') return;
+    net.tried = false; clearTimeout(net.retry); later(() => attempt(peer), 2500); return true;
+  });
+  net.tried = false;
+}
+function linked(c, me) {
+  net.timers.forEach(clearTimeout); net.timers = [];
+  Object.assign(net, { conn: c, me, ready: [false, false], seen: performance.now(), tick: performance.now() });
+  const gone = () => { if (net.conn === c) { stopGuide(); closeMic(); openOnline(T.left); } };
+  c.on('data', m => { if (net.conn === c && m && typeof m === 'object') { net.seen = performance.now(); onMessage(m); } });
+  net.gone = gone; c.on('close', gone);
+  net.beat = setInterval(() => {
+    const now = performance.now();
+    if (now - net.tick > 3000) net.seen = now; // cette page revient elle-même de veille
+    net.tick = now; send({ t: 'hb' });
+    if (now - net.seen > (mode === 'play' ? 10000 : 45000)) { gone(); return; }
+    // En pause, si l'autre téléphone est en veille, on l'attend au lieu de proposer de reprendre.
+    if (mode === 'pause') { const away = now - net.seen > 4000; $('md').textContent = away ? T.waitFriend : scoreLine(); $('go').hidden = away; }
+  }, 1000);
+  navigator.vibrate?.(60);
+  menu('found', T.foundT, T.foundD, T.calBtn);
+}
+function voiceReady() {
+  net.ready[net.me] = true; send({ t: 'ready' });
+  menu('wait', T.okT, T.waitFriend, ''); startIfReady();
+}
+function startIfReady() { if (net.me === 0 && net.ready[0] && net.ready[1] && mode === 'wait') newGame(); }
+function onMessage(m) {
+  const inPlay = mode === 'play' || mode === 'pause', you = 1 - net.me;
+  if (m.t === 'pos') { net.remote.y = num(m.y, 0, 1, .5); net.remote.mouth = num(m.m, 0, 1, 0); }
+  else if (m.t === 'ready') { net.ready[you] = true; startIfReady(); }
+  else if (m.t === 'hit' && inPlay && !mine()) {
+    cross = num(m.cross, 1, 4, 2.6); ball.x = turn ? 1 - PX - .025 : PX + .025; ball.y = num(m.y, 0, 1, .5); returned(num(m.travel, -2, 2, 0));
+  }
+  else if (m.t === 'miss' && inPlay && !mine()) { net.missed = true; if (net.wait) { [ball.vx, ball.vy] = net.wait; net.wait = null; } }
+  else if (m.t === 'ball' && net.me === 1 && net.ready[1] && mode !== 'calib') {
+    if (mode !== 'play' && mode !== 'pause') { players.forEach(p => p.y = .5); mode = 'play'; show(); }
+    players.forEach((p, i) => p.score = num(m.score?.[i], 0, WIN, 0));
+    turn = m.turn ? 1 : 0; cross = num(m.cross, 1, 4, 2.6); nextTravel = num(m.travel, -1, 1, .3); setBall();
+  }
+  else if (m.t === 'over' && net.me === 1 && inPlay) { players.forEach((p, i) => p.score = num(m.score?.[i], 0, WIN, 0)); gameOver(m.w ? 1 : 0); }
+  else if (m.t === 'again' && net.me === 0 && mode === 'over') newGame();
+  else if (m.t === 'bye') { net.gone?.(); }
+  else if (m.t === 'pause') pause(true);
+  else if (m.t === 'resume') resume(true);
+}
+async function shareLink() {
+  const url = location.href.split('#')[0] + '#' + net.code;
+  try { if (navigator.share) await navigator.share({ title: 'Voix Pong', url }); else { await navigator.clipboard.writeText(url); $('share').textContent = T.copied; later(() => $('share').textContent = T.share, 2000); } } catch {}
 }
 
 /* ---------- Calibrage ---------- */
@@ -285,7 +451,7 @@ function toTop() {
 function playOctave(delay = 0) { const low = players[cal.p].low; guideSing([low, low + OCT], .8, delay); }
 function calibTick(dt, now) {
   const P = players[cal.p];
-  if (cal.done) { if (now > cal.done) cal.p === 0 ? calibrate(1) : ready(); return; }
+  if (cal.done) { if (now > cal.done) online() ? voiceReady() : cal.p === 0 ? calibrate(1) : ready(); return; }
   $('note').textContent = voice.on ? noteName(voice.midi) : '–';
   if (cal.step === 1) {
     if (voice.on) {
@@ -311,7 +477,7 @@ function calibTick(dt, now) {
 function shift(s) { const P = players[cal.p]; P.low = clamp(P.low + s, 36, 72); cal.hold = 0; guideSing([P.low + OCT], .7); }
 
 /* ---------- Partie ---------- */
-function menu(kind, title, text, action) { mode = kind; $('mt').textContent = title; $('md').textContent = text; $('go').textContent = action; show('menu'); }
+function menu(kind, title, text, action) { mode = kind; $('mt').textContent = title; $('md').textContent = text; $('go').textContent = action; $('go').hidden = !action; $('recal').hidden = online(); show('menu'); }
 function ready() { menu('ready', T.readyT, T.readyD, T.go); }
 const scoreLine = () => `${NAMES[0]} ${players[0].score} – ${players[1].score} ${NAMES[1]}`;
 function newGame() { players.forEach(p => { p.score = 0; p.y = .5; }); firstServe = Math.random() < .5 ? 0 : 1; serves = 0; mode = 'play'; show(); newBall(); }
@@ -323,16 +489,28 @@ function findTarget(travel) {
   const t = clamp((1 - PH / 2 - (y + r)) / (1 - PH), 0, 1);
   target = { t, note: players[turn].low + OCT * t };
 }
-function guideServe(delay) { serve = guideOn ? 2.4 : 1.8; if (guideOn) guideSing([target.note], .7, delay); }
+function guideServe(delay) { serve = guideOn || online() ? 2.4 : 1.8; if (guideOn && mine()) guideSing([target.note], .7, delay); }
 function showGuide() { for (const b of document.querySelectorAll('.guide')) { b.textContent = guideOn ? T.guideOn : T.guideOff; b.setAttribute('aria-pressed', guideOn); } }
 function newBall() {
-  turn = (firstServe + serves++) % 2; silent = 0; resetVoice();
+  turn = (firstServe + serves++) % 2;
   cross = +document.querySelector('[name=speed]:checked').value;
-  Object.assign(ball, { x: .5, y: .5, vx: 0, vy: 0, trail: [] });
   nextTravel = (Math.random() * .7 + .15) * (Math.random() < .5 ? -1 : 1);
-  findTarget(nextTravel); guideServe(.35);
+  setBall(); send({ t: 'ball', turn, cross, travel: nextTravel, score: players.map(p => p.score) });
+}
+function setBall() {
+  silent = 0; net.wait = null; net.missed = false; if (!online()) resetVoice();
+  Object.assign(ball, { x: .5, y: .5, vx: 0, vy: 0, trail: [] });
+  aim(nextTravel); guideServe(.35);
   $('live').textContent = `${scoreLine()}. ${NAMES[turn]}: ${T.sing}`;
 }
+function aim(travel) { if (mine()) findTarget(travel); else target = null; }
+// Renvoi : la balle repart de la raquette du joueur `turn` vers l'autre.
+function returned(travel) {
+  launch(turn ? -1 : 1, travel); turn = 1 - turn; silent = 0; net.wait = null; net.missed = false; aim(travel);
+  // Plus la balle va vite, plus la note est brève, pour laisser le temps de chanter.
+  if (guideOn && mine()) guideSing([target.note], clamp(cross * .2, .2, .45)); else beep(turn ? 660 : 520);
+}
+function gameOver(w) { $('live').textContent = ''; stopGuide(); menu('over', say('wins', w), scoreLine(), T.rematch); }
 function launch(dir, travel) { ball.vx = dir / cross; ball.vy = travel / cross; }
 function follow(P, dt) {
   if (voice.on && P.low !== null) P.y += (yOf((voice.midi - P.low) / OCT) - P.y) * (1 - Math.exp(-dt * 16));
@@ -344,30 +522,31 @@ function move(dt) {
   if (ball.y > 1 - r) { ball.y = 2 * (1 - r) - ball.y; ball.vy = -Math.abs(ball.vy); }
   ball.trail.push([ball.x, ball.y]); if (ball.trail.length > 14) ball.trail.shift();
 }
-function playTick(dt) {
-  follow(players[turn], dt);
+function playTick(dt, now) {
+  follow(players[online() ? net.me : turn], dt);
+  if (online()) {
+    const P = players[1 - net.me]; P.y += (clamp(net.remote.y, PH / 2, 1 - PH / 2) - P.y) * (1 - Math.exp(-dt * 18));
+    if (now - net.sent > 50) { net.sent = now; send({ t: 'pos', y: players[net.me].y, m: players[net.me].mouth }); }
+  }
   silent = voice.on || performance.now() < muteUntil ? 0 : silent + dt;
   if (serve > 0) { serve -= dt; if (serve <= 0) launch(turn ? 1 : -1, nextTravel); return; }
   const before = ball.x; move(dt);
   const line = turn ? 1 - PX - .025 : PX + .025;
   if (turn ? before < line && ball.x >= line : before > line && ball.x <= line) {
     const off = (ball.y - players[turn].y) / (PH / 2);
-    if (Math.abs(off) < 1.15) {
-      cross = Math.max(1.05, cross * .95); ball.x = line;
+    if (!mine()) { if (!net.missed) { ball.x = line; net.wait = [ball.vx, ball.vy]; ball.vx = ball.vy = 0; } }
+    else if (Math.abs(off) < 1.15) {
+      cross = Math.max(1.05, cross * .95); ball.x = line; navigator.vibrate?.(20);
       const travel = off * .75 + (Math.random() - .5) * .4;
-      launch(turn ? -1 : 1, travel); navigator.vibrate?.(20);
-      turn = 1 - turn; silent = 0; findTarget(travel);
-      // Plus la balle va vite, plus la note est brève, pour laisser le temps de chanter.
-      if (guideOn) guideSing([target.note], clamp(cross * .2, .2, .45)); else beep(turn ? 520 : 660);
-    }
+      send({ t: 'hit', y: ball.y, travel, cross }); returned(travel);
+    } else send({ t: 'miss' });
   }
   if (ball.x < -.05 || ball.x > 1.05) {
-    const w = 1 - turn; players[w].score++; beep(196, .25);
-    navigator.vibrate?.(90);
-    if (players[w].score >= WIN) {
-      $('live').textContent = '';
-      menu('over', say('wins', w), scoreLine(), T.rematch);
-    } else newBall();
+    beep(196, .25); navigator.vibrate?.(90);
+    // En ligne, seul l'hôte compte ; l'invité attend la balle suivante.
+    if (net.me === 1) { Object.assign(ball, { x: .5, y: .5, vx: 0, vy: 0, trail: [] }); target = null; return; }
+    const w = 1 - turn; players[w].score++;
+    if (players[w].score >= WIN) { send({ t: 'over', w, score: players.map(p => p.score) }); gameOver(w); } else newBall();
   }
 }
 function demo(dt, now) {
@@ -376,7 +555,8 @@ function demo(dt, now) {
   move(dt);
   if (turn ? ball.x > 1 - PX - .025 : ball.x < PX + .025) { ball.vx = (turn ? -1 : 1) * .4; ball.vy = (Math.random() - .5) * .8; turn = 1 - turn; }
 }
-function pause() { if (mode === 'play') { stopGuide(); menu('pause', T.pause, scoreLine(), T.resume); } }
+function pause(remote) { if (mode !== 'play') return; stopGuide(); menu('pause', T.pause, scoreLine(), T.resume); if (remote !== true) send({ t: 'pause' }); }
+function resume(remote) { if (mode !== 'pause') return; mode = 'play'; show(); if (serve > 0) guideServe(.1); if (remote !== true) send({ t: 'resume' }); }
 
 /* ---------- Dessin ---------- */
 const cv = $('cv'), g = cv.getContext('2d'); let W = 0, H = 0; const dim = [0, 0];
@@ -423,13 +603,14 @@ function draw() {
   for (const i of [0, 1]) if (inGame && i === turn) ladder(i);
   g.fillStyle = 'rgba(255,255,255,.75)';
   for (let y = 0; y < H; y += 28) g.fillRect(W / 2 - 2, y + 7, 4, 14);
-  if (mode !== 'home') for (const i of [0, 1]) text(players[i].score, W * (i ? .68 : .32), H * .15, Math.min(H * .2, W * .22), 'rgba(255,255,255,.92)');
+  if (online()) text(T.you, W * (net.me ? .68 : .32), H * .15 + Math.min(H * .2, W * .22) * .72, 18, '#fff');
+  if (mode !== 'home' && mode !== 'online') for (const i of [0, 1]) text(players[i].score, W * (i ? .68 : .32), H * .15, Math.min(H * .2, W * .22), 'rgba(255,255,255,.92)');
   for (const i of [0, 1]) {
     dim[i] += ((inGame && i !== turn ? .5 : 0) - dim[i]) * .14;
     g.fillStyle = `rgba(27,16,51,${dim[i]})`; g.fillRect(i ? W / 2 : 0, 0, W / 2, H);
     face(i);
   }
-  if (mode === 'ready') return;
+  if (mode === 'ready' || mode === 'found' || mode === 'wait') return;
   const R = clamp(Math.min(W, H) * .035, 11, 22), bx = ball.x * W, by = ball.y * H;
   if (!calm) ball.trail.forEach(([x, y], k) => { g.fillStyle = `rgba(255,210,63,${k / 40})`; g.beginPath(); g.arc(x * W, y * H, R * (k + 3) / 17, 0, 7); g.fill(); });
   g.fillStyle = 'rgba(27,16,51,.35)'; g.beginPath(); g.arc(bx + 3, by + 6, R, 0, 7); g.fill();
@@ -440,10 +621,10 @@ function draw() {
     g.fillStyle = BALL; pill(x - 24, y - 15, 48, 30, 15); text(noteName(target.note), x, y + 1, 17, INK);
   }
   const listening = guideOn && performance.now() < muteUntil;
-  if (mode === 'play' && (serve > 0 || listening || silent > .5)) {
+  if (mode === 'play' && (serve > 0 || mine() && (listening || silent > .5))) {
     const px = clamp(W * .065, 22, 44), x = W * (turn ? .7 : .3);
     text(serve > 0 ? NAMES[turn] : listening ? T.listen : T.sing, x, H * .8, px, '#fff', 'center', W * .38);
-    if (serve > 0) text(listening ? T.listen : T.sing, x, H * .8 + px * 1.05, px, '#fff', 'center', W * .38);
+    if (serve > 0 && mine()) text(listening ? T.listen : T.sing, x, H * .8 + px * 1.05, px, '#fff', 'center', W * .38);
   }
 }
 
@@ -452,10 +633,10 @@ let prev = performance.now();
 function frame(now) {
   const dt = clamp((now - prev) / 1000, 0, .04); prev = now;
   listen(now);
-  if (mode === 'calib') calibTick(dt, now); else if (mode === 'play') playTick(dt); else if (mode === 'home') demo(dt, now);
-  for (const i of [0, 1]) if (mode !== 'home' || i !== turn) {
-    const sings = voice.on && i === turn && (mode === 'play' || mode === 'calib');
-    players[i].mouth += ((sings ? voice.level : 0) - players[i].mouth) * .35;
+  if (mode === 'calib') calibTick(dt, now); else if (mode === 'play') playTick(dt, now); else if (mode === 'home' || mode === 'online') demo(dt, now);
+  for (const i of [0, 1]) if (mode !== 'home' && mode !== 'online' || i !== turn) {
+    const sings = voice.on && i === (online() ? net.me : turn) && (mode === 'play' || mode === 'calib');
+    players[i].mouth += ((sings ? voice.level : online() && i !== net.me && mode === 'play' ? net.remote.mouth : 0) - players[i].mouth) * .35;
   }
   draw(); requestAnimationFrame(frame);
 }
@@ -474,13 +655,32 @@ for (const b of document.querySelectorAll('.guide')) b.onclick = () => { guideOn
 $('lang').onchange = () => { setLang($('lang').value); store.set('lang', lang); showGuide(); $('err').hidden = true; };
 $('redo').onclick = () => calibrate(cal.p);
 $('pause').onclick = pause;
-$('go').onclick = () => { ac?.resume(); if (mode === 'pause') { mode = 'play'; show(); if (serve > 0) guideServe(.1); } else newGame(); };
+$('go').onclick = async () => {
+  ac?.resume();
+  if (mode === 'pause') resume();
+  else if (mode === 'found') {
+    $('go').disabled = true;
+    try { await openMic(); keepAwake(); if (online()) calibrate(net.me); else closeMic(); } catch (e) { $('md').textContent = micError(e); }
+    $('go').disabled = false;
+  }
+  else if (net.me === 1) send({ t: 'again' });
+  else newGame();
+};
+$('toOnline').onclick = () => openOnline();
+$('create').onclick = hostGame;
+$('joinForm').onsubmit = e => { e.preventDefault(); const c = cleanCode($('code').value); if (c.length === 5) joinGame(c); else $('code').focus(); };
+$('share').onclick = shareLink;
+$('back').onclick = () => { home(); clearHash(); };
+const clearHash = () => { if (location.hash) history.replaceState(null, '', location.href.split('#')[0]); };
+const fromHash = () => { const c = cleanCode(location.hash.slice(1)); if (c.length === 5) openOnline('', c); };
 $('recal').onclick = () => calibrate(0);
-$('quit').onclick = () => { stopGuide(); closeMic(); lock?.release?.().catch(() => {}); home(); };
+$('quit').onclick = () => { stopGuide(); closeMic(); lock?.release?.().catch(() => {}); home(); clearHash(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (stream) { ac?.resume(); keepAwake(); } });
+addEventListener('pagehide', () => send({ t: 'bye' }));
 addEventListener('resize', size);
 for (const l in LANGS) $('lang').add(new Option(LANGS[l][0], l, false, l === lang));
-size(); setLang(lang); showGuide(); home(); requestAnimationFrame(frame);
+size(); setLang(lang); showGuide(); home(); if (window.claude) $('toOnline').hidden = true; else { fromHash(); addEventListener('hashchange', fromHash); }
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>

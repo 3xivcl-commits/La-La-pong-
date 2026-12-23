@@ -10,9 +10,15 @@ Pong à deux sur un seul téléphone, contrôlé à la voix : plus aigu, la raqu
 - **20 langues** : la langue du téléphone est choisie automatiquement, modifiable à l'accueil. Les textes sont dans `LANGS` (`index.html`).
 - Premier à 5 points. La balle accélère à chaque échange, le service alterne.
 
+## En ligne
+
+« Jouer en ligne » : un joueur crée la partie et envoie le lien (ou le code à 5 caractères), l'autre rejoint. Chacun chante dans son propre micro, donc les deux peuvent chanter en même temps.
+
+Les téléphones se relient directement en WebRTC via [PeerJS](https://peerjs.com) (`peerjs.min.js`, licence MIT, version 1.5.4). Le serveur public de PeerJS les met en relation, et relaie les données si le réseau empêche la liaison directe. Seules les positions et les scores circulent, jamais le son.
+
 ## Lancer
 
-Tout est dans `index.html`, sans dépendance ni compilation. Le micro exige `https` (ou `localhost`) :
+Tout est dans `index.html` (plus `peerjs.min.js`, chargé seulement en ligne), sans compilation. Le micro exige `https` (ou `localhost`) :
 
     python3 -m http.server 8000
 
