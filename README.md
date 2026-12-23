@@ -14,6 +14,8 @@ Pong à deux sur un seul téléphone, contrôlé à la voix : plus aigu, la raqu
 
 « Jouer en ligne » : un joueur crée la partie et envoie le lien (ou le code à 5 caractères), l'autre rejoint. Chacun chante dans son propre micro, donc les deux peuvent chanter en même temps.
 
+« Adversaire au hasard » met dans une file d'attente et relie à la première personne qui attend aussi. Sans serveur dédié, la file repose sur 4 identifiants PeerJS connus (`voixpong-file1-0` à `3`) : le premier arrivé en prend un, le suivant l'appelle. La liaison étant directe, chaque joueur peut voir l'adresse IP de l'autre ; l'écran le signale.
+
 Les téléphones se relient directement en WebRTC via [PeerJS](https://peerjs.com) (`peerjs.min.js`, licence MIT, version 1.5.4). Le serveur public de PeerJS les met en relation, et relaie les données si le réseau empêche la liaison directe. Seules les positions et les scores circulent, jamais le son.
 
 ## Lancer

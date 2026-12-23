@@ -39,6 +39,7 @@ fieldset span{display:grid;place-items:center;min-height:44px;border-radius:14px
 fieldset input:checked+span{background:var(--ink);color:#fff}
 .duo,#waiting{display:grid;gap:14px}
 #code{width:0;font:600 18px Rubik,system-ui,sans-serif;min-height:48px;border:2px solid #cfc6e4;border-radius:16px;padding:0 10px;text-align:center;text-transform:uppercase;color:var(--ink);background:#fff}#code::placeholder{text-transform:none;font-size:15px;color:#6b5f8a}#code:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.small{font-size:14px;line-height:1.35}
 #bigcode{font:400 54px/1 "Lilita One",Rubik,sans-serif;letter-spacing:.12em;padding-left:.12em;-webkit-user-select:text;user-select:text}
 .err{background:#ffe1da;border-radius:14px;padding:12px;text-align:left;font-size:15px}
 #calib{align-items:end}
@@ -51,7 +52,7 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
 #pause{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:48px;padding:0;background:var(--ink);display:grid;place-items:center}
 #pause::before{content:"";width:14px;height:18px;border:solid #fff;border-width:0 5px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-height:480px){.card{gap:9px;padding:14px 18px}#home .card{width:min(100%,640px);gap:7px;padding:10px 18px}#home h1{font-size:30px}#online .card{width:min(100%,640px)}.duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.duo p{grid-column:1/-1}#calib{align-items:safe center}button.main,a.main{min-height:50px;font-size:20px}#calib .card{width:min(56%,400px)}#menu .card{width:min(100%,480px)}}
+@media(max-height:480px){.card{gap:9px;padding:14px 18px}#home .card{width:min(100%,640px);gap:7px;padding:10px 18px}#home h1{font-size:30px}#online .card{width:min(100%,640px)}.duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#online h2{font-size:20px}#lobby p{font-size:14px;line-height:1.3}#back{min-height:44px}.duo .wide{grid-column:1/-1}.duo{align-items:center}#calib{align-items:safe center}button.main,a.main{min-height:50px;font-size:20px}#calib .card{width:min(56%,400px)}#menu .card{width:min(100%,480px)}}
 </style>
 </head>
 <body>
@@ -78,8 +79,10 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
   <h2 data-t="online"></h2>
   <p id="oerr" class="err" role="alert" hidden></p>
   <div id="lobby" class="duo">
-    <p data-t="onlineD"></p>
-    <button class="main" id="create" data-t="create"></button>
+    <button class="main" id="quick" data-t="random"></button>
+    <p class="small" data-t="randomD"></p>
+    <p class="wide" data-t="onlineD"></p>
+    <button class="main net" id="create" data-t="create"></button>
     <form id="joinForm" class="row"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" dir="ltr"><button data-t="join"></button></form>
   </div>
   <div id="waiting" hidden>
@@ -148,28 +151,28 @@ ja: ['日本語', 'ド ド♯ レ レ♯ ミ ファ ファ♯ ソ ソ♯ ラ ラ
 ko: ['한국어', '도 도♯ 레 레♯ 미 파 파♯ 솔 솔♯ 라 라♯ 시', '빨강', '파랑', '두 사람 사이에 휴대폰 하나를 놓으세요. 높은 소리를 내면 라켓이 올라가고, 낮은 소리를 내면 내려갑니다. 공이 내 쪽으로 올 때만 노래하세요.', '공 속도', '느리게', '보통', '빠르게', '시작하기', '언어', '안내 음성: 켜짐', '안내 음성: 꺼짐', '{p}, 낮은 음', '낮지만 편한 음으로 “아” 하고 1초 동안 유지하세요.', '낮은 목소리 예시', '높은 목소리 예시', '한 옥타브 위로', '듣고 나서 맨 위 음을 부르고 유지하세요. 어려우면 옥타브를 옮기세요.', '더 낮게', '더 높게', '듣기', '다시', '옥타브 설정 완료', '준비됐나요?', '먼저 5점을 얻으면 승리합니다. 밝은 쪽이 노래하고 다른 쪽은 조용히 하세요. 안내 음성이 나오면 듣고 따라 부르세요.', '출발', '다시 맞추기', '홈', '일시정지', '계속하기', '{p} 승리!', '다시 대결', '들어요…', '불러요!', '마이크가 끊겼습니다. 다시 시작해 주세요.', '이 기기에서 마이크를 찾을 수 없습니다.', '마이크를 쓰려면 https 주소가 필요합니다.', '마이크가 차단되었습니다. 다른 앱 안이라면 Safari나 Chrome에서 링크를 여세요. 아니면 사이트 설정에서 마이크를 허용하고 다시 시도하세요.', '마이크가 응답하지 않습니다. 마이크를 쓰는 다른 앱을 닫고 다시 시도하세요.'],
 };
 // Textes du mode en ligne, même principe.
-const NET_KEYS = 'online onlineD create codeL join share copied waitFriend connecting notFound netErr foundT foundD calBtn left you'.split(' ');
+const NET_KEYS = 'online onlineD create codeL join share copied waitFriend connecting notFound netErr foundT foundD calBtn left you random randomD searching quiet'.split(' ');
 const NET = {
-fr: ['Jouer en ligne', 'Chacun sur son téléphone. Crée une partie et envoie le lien, ou entre le code reçu.', 'Créer une partie', 'Code de la partie', 'Rejoindre', 'Envoyer le lien', 'Lien copié', 'En attente de l’autre joueur… Garde cette page ouverte.', 'Connexion…', 'Partie introuvable. Vérifie le code et demande à l’autre joueur de garder la page ouverte.', 'Connexion impossible. Vérifie ta connexion ou essaie un autre réseau, puis réessaie.', 'Vous êtes connectés !', 'Règle ta voix. La partie démarre quand vous êtes prêts tous les deux.', 'Régler ma voix', 'La connexion avec l’autre joueur est coupée.', 'Toi'],
-en: ['Play online', 'Each on your own phone. Create a game and send the link, or enter the code you received.', 'Create a game', 'Game code', 'Join', 'Send the link', 'Link copied', 'Waiting for the other player… Keep this page open.', 'Connecting…', 'Game not found. Check the code and ask the other player to keep the page open.', 'Could not connect. Check your connection or try another network, then try again.', 'You are connected!', 'Set up your voice. The game starts when you are both ready.', 'Set up my voice', 'The connection to the other player was lost.', 'You'],
-es: ['Jugar en línea', 'Cada uno en su teléfono. Crea una partida y envía el enlace, o introduce el código recibido.', 'Crear partida', 'Código de la partida', 'Unirse', 'Enviar el enlace', 'Enlace copiado', 'Esperando al otro jugador… Deja esta página abierta.', 'Conectando…', 'Partida no encontrada. Comprueba el código y pide al otro jugador que deje la página abierta.', 'No se pudo conectar. Comprueba tu conexión o prueba otra red y reinténtalo.', '¡Estáis conectados!', 'Ajusta tu voz. La partida empieza cuando los dos estéis listos.', 'Ajustar mi voz', 'Se ha perdido la conexión con el otro jugador.', 'Tú'],
-pt: ['Jogar online', 'Cada um no seu celular. Crie uma partida e envie o link, ou digite o código recebido.', 'Criar partida', 'Código da partida', 'Entrar', 'Enviar o link', 'Link copiado', 'Esperando o outro jogador… Deixe esta página aberta.', 'Conectando…', 'Partida não encontrada. Confira o código e peça ao outro jogador para deixar a página aberta.', 'Não foi possível conectar. Verifique sua conexão ou tente outra rede.', 'Vocês estão conectados!', 'Ajuste sua voz. A partida começa quando os dois estiverem prontos.', 'Ajustar minha voz', 'A conexão com o outro jogador caiu.', 'Você'],
-it: ['Gioca online', 'Ognuno sul proprio telefono. Crea una partita e invia il link, oppure inserisci il codice ricevuto.', 'Crea una partita', 'Codice della partita', 'Entra', 'Invia il link', 'Link copiato', 'In attesa dell’altro giocatore… Tieni aperta questa pagina.', 'Connessione…', 'Partita non trovata. Controlla il codice e chiedi all’altro giocatore di tenere aperta la pagina.', 'Connessione non riuscita. Controlla la rete o provane un’altra, poi riprova.', 'Siete connessi!', 'Regola la tua voce. La partita inizia quando siete pronti entrambi.', 'Regola la mia voce', 'La connessione con l’altro giocatore è caduta.', 'Tu'],
-de: ['Online spielen', 'Jeder am eigenen Handy. Erstelle ein Spiel und schick den Link, oder gib den erhaltenen Code ein.', 'Spiel erstellen', 'Spielcode', 'Beitreten', 'Link senden', 'Link kopiert', 'Warten auf den anderen Spieler… Lass diese Seite offen.', 'Verbinden…', 'Spiel nicht gefunden. Prüfe den Code und bitte den anderen Spieler, die Seite offen zu lassen.', 'Verbindung nicht möglich. Prüfe deine Verbindung oder versuche ein anderes Netz.', 'Ihr seid verbunden!', 'Stelle deine Stimme ein. Das Spiel startet, wenn ihr beide bereit seid.', 'Stimme einstellen', 'Die Verbindung zum anderen Spieler ist abgebrochen.', 'Du'],
-nl: ['Online spelen', 'Ieder op een eigen telefoon. Maak een spel en stuur de link, of vul de ontvangen code in.', 'Spel maken', 'Spelcode', 'Meedoen', 'Link sturen', 'Link gekopieerd', 'Wachten op de andere speler… Houd deze pagina open.', 'Verbinden…', 'Spel niet gevonden. Controleer de code en vraag de andere speler de pagina open te houden.', 'Verbinden mislukt. Controleer je verbinding of probeer een ander netwerk.', 'Jullie zijn verbonden!', 'Stel je stem in. Het spel begint als jullie allebei klaar zijn.', 'Mijn stem instellen', 'De verbinding met de andere speler is verbroken.', 'Jij'],
-pl: ['Graj online', 'Każdy na swoim telefonie. Utwórz grę i wyślij link albo wpisz otrzymany kod.', 'Utwórz grę', 'Kod gry', 'Dołącz', 'Wyślij link', 'Link skopiowany', 'Czekamy na drugiego gracza… Nie zamykaj tej strony.', 'Łączenie…', 'Nie znaleziono gry. Sprawdź kod i poproś drugiego gracza, by nie zamykał strony.', 'Nie udało się połączyć. Sprawdź połączenie lub spróbuj innej sieci.', 'Połączono!', 'Ustaw swój głos. Gra zacznie się, gdy oboje będziecie gotowi.', 'Ustaw mój głos', 'Utracono połączenie z drugim graczem.', 'Ty'],
-ro: ['Joacă online', 'Fiecare pe telefonul lui. Creează o partidă și trimite linkul sau introdu codul primit.', 'Creează o partidă', 'Codul partidei', 'Intră', 'Trimite linkul', 'Link copiat', 'Se așteaptă celălalt jucător… Ține pagina deschisă.', 'Se conectează…', 'Partida nu a fost găsită. Verifică codul și roagă-l pe celălalt jucător să țină pagina deschisă.', 'Conectare eșuată. Verifică conexiunea sau încearcă altă rețea.', 'Sunteți conectați!', 'Reglează-ți vocea. Partida începe când sunteți gata amândoi.', 'Reglează vocea mea', 'Conexiunea cu celălalt jucător s-a pierdut.', 'Tu'],
-sv: ['Spela online', 'Var och en på sin telefon. Skapa ett spel och skicka länken, eller ange koden du fått.', 'Skapa spel', 'Spelkod', 'Gå med', 'Skicka länken', 'Länken kopierad', 'Väntar på den andra spelaren… Håll sidan öppen.', 'Ansluter…', 'Spelet hittades inte. Kontrollera koden och be den andra spelaren hålla sidan öppen.', 'Det gick inte att ansluta. Kontrollera anslutningen eller prova ett annat nät.', 'Ni är anslutna!', 'Ställ in din röst. Spelet börjar när ni båda är redo.', 'Ställ in min röst', 'Anslutningen till den andra spelaren bröts.', 'Du'],
-ru: ['Играть онлайн', 'Каждый на своём телефоне. Создайте игру и отправьте ссылку или введите полученный код.', 'Создать игру', 'Код игры', 'Войти', 'Отправить ссылку', 'Ссылка скопирована', 'Ждём второго игрока… Не закрывайте страницу.', 'Подключение…', 'Игра не найдена. Проверьте код и попросите второго игрока не закрывать страницу.', 'Не удалось подключиться. Проверьте соединение или попробуйте другую сеть.', 'Вы подключены!', 'Настройте голос. Игра начнётся, когда оба будут готовы.', 'Настроить голос', 'Связь со вторым игроком потеряна.', 'Вы'],
-uk: ['Грати онлайн', 'Кожен на своєму телефоні. Створіть гру й надішліть посилання або введіть отриманий код.', 'Створити гру', 'Код гри', 'Увійти', 'Надіслати посилання', 'Посилання скопійовано', 'Чекаємо на іншого гравця… Не закривайте сторінку.', 'З’єднання…', 'Гру не знайдено. Перевірте код і попросіть іншого гравця не закривати сторінку.', 'Не вдалося з’єднатися. Перевірте з’єднання або спробуйте іншу мережу.', 'Вас з’єднано!', 'Налаштуйте голос. Гра почнеться, коли обоє будете готові.', 'Налаштувати голос', 'Зв’язок з іншим гравцем втрачено.', 'Ви'],
-tr: ['Çevrimiçi oyna', 'Herkes kendi telefonunda. Oyun kurup bağlantıyı gönder ya da aldığın kodu gir.', 'Oyun kur', 'Oyun kodu', 'Katıl', 'Bağlantıyı gönder', 'Bağlantı kopyalandı', 'Diğer oyuncu bekleniyor… Bu sayfayı açık tut.', 'Bağlanıyor…', 'Oyun bulunamadı. Kodu kontrol et ve diğer oyuncudan sayfayı açık tutmasını iste.', 'Bağlanılamadı. Bağlantını kontrol et veya başka bir ağ dene.', 'Bağlandınız!', 'Sesini ayarla. İkiniz de hazır olunca oyun başlar.', 'Sesimi ayarla', 'Diğer oyuncuyla bağlantı koptu.', 'Sen'],
-ar: ['العب عبر الإنترنت', 'كل لاعب على هاتفه. أنشئ مباراة وأرسل الرابط، أو أدخل الرمز الذي وصلك.', 'إنشاء مباراة', 'رمز المباراة', 'انضمام', 'إرسال الرابط', 'تم نسخ الرابط', 'في انتظار اللاعب الآخر… أبقِ هذه الصفحة مفتوحة.', 'جارٍ الاتصال…', 'لم يُعثر على المباراة. تحقق من الرمز واطلب من اللاعب الآخر إبقاء الصفحة مفتوحة.', 'تعذر الاتصال. تحقق من اتصالك أو جرّب شبكة أخرى.', 'تم الاتصال بينكما!', 'اضبط صوتك. تبدأ المباراة عندما يكون كلاكما مستعدًا.', 'ضبط صوتي', 'انقطع الاتصال باللاعب الآخر.', 'أنت'],
-hi: ['ऑनलाइन खेलें', 'हर कोई अपने फ़ोन पर। खेल बनाकर लिंक भेजें, या मिला हुआ कोड डालें।', 'खेल बनाएँ', 'खेल का कोड', 'शामिल हों', 'लिंक भेजें', 'लिंक कॉपी हो गया', 'दूसरे खिलाड़ी का इंतज़ार… यह पेज खुला रखें।', 'कनेक्ट हो रहा है…', 'खेल नहीं मिला। कोड जाँचें और दूसरे खिलाड़ी से पेज खुला रखने को कहें।', 'कनेक्ट नहीं हो सका। अपना कनेक्शन जाँचें या दूसरा नेटवर्क आज़माएँ।', 'आप दोनों जुड़ गए!', 'अपनी आवाज़ सेट करें। दोनों के तैयार होते ही खेल शुरू होगा।', 'मेरी आवाज़ सेट करें', 'दूसरे खिलाड़ी से कनेक्शन टूट गया।', 'आप'],
-id: ['Main online', 'Masing-masing di ponsel sendiri. Buat permainan dan kirim tautannya, atau masukkan kode yang diterima.', 'Buat permainan', 'Kode permainan', 'Gabung', 'Kirim tautan', 'Tautan disalin', 'Menunggu pemain lain… Biarkan halaman ini terbuka.', 'Menghubungkan…', 'Permainan tidak ditemukan. Periksa kodenya dan minta pemain lain membiarkan halaman terbuka.', 'Gagal terhubung. Periksa koneksimu atau coba jaringan lain.', 'Kalian terhubung!', 'Atur suaramu. Permainan dimulai saat kalian berdua siap.', 'Atur suaraku', 'Koneksi dengan pemain lain terputus.', 'Kamu'],
-vi: ['Chơi trực tuyến', 'Mỗi người một điện thoại. Tạo ván rồi gửi liên kết, hoặc nhập mã bạn nhận được.', 'Tạo ván', 'Mã ván chơi', 'Tham gia', 'Gửi liên kết', 'Đã sao chép liên kết', 'Đang chờ người chơi kia… Hãy giữ trang này mở.', 'Đang kết nối…', 'Không tìm thấy ván chơi. Hãy kiểm tra mã và nhờ người kia giữ trang mở.', 'Không thể kết nối. Hãy kiểm tra mạng hoặc thử mạng khác.', 'Đã kết nối!', 'Hãy chỉnh giọng của bạn. Ván chơi bắt đầu khi cả hai sẵn sàng.', 'Chỉnh giọng của tôi', 'Đã mất kết nối với người chơi kia.', 'Bạn'],
-zh: ['在线对战', '每人用自己的手机。创建对局并发送链接，或输入收到的代码。', '创建对局', '对局代码', '加入', '发送链接', '链接已复制', '正在等待另一位玩家… 请保持此页面打开。', '正在连接…', '找不到对局。请检查代码，并让对方保持页面打开。', '无法连接。请检查网络或换一个网络后重试。', '已连接！', '请校准你的声音。双方都准备好后开始。', '校准我的声音', '与另一位玩家的连接已断开。', '你'],
-ja: ['オンラインで遊ぶ', 'それぞれのスマホで遊びます。ゲームを作ってリンクを送るか、届いたコードを入力してください。', 'ゲームを作る', 'ゲームコード', '参加', 'リンクを送る', 'リンクをコピーしました', '相手を待っています… このページを開いたままにしてください。', '接続中…', 'ゲームが見つかりません。コードを確認し、相手にページを開いたままにしてもらってください。', '接続できません。通信状況を確認するか、別のネットワークをお試しください。', 'つながりました！', '声を調整してください。2人の準備ができたら始まります。', '声を調整する', '相手との接続が切れました。', 'あなた'],
-ko: ['온라인으로 하기', '각자 자기 휴대폰으로 합니다. 게임을 만들어 링크를 보내거나, 받은 코드를 입력하세요.', '게임 만들기', '게임 코드', '참가', '링크 보내기', '링크를 복사했습니다', '상대를 기다리는 중… 이 페이지를 열어 두세요.', '연결 중…', '게임을 찾을 수 없습니다. 코드를 확인하고 상대에게 페이지를 열어 두라고 하세요.', '연결할 수 없습니다. 연결 상태를 확인하거나 다른 네트워크를 사용해 보세요.', '연결되었습니다!', '목소리를 맞추세요. 둘 다 준비되면 게임이 시작됩니다.', '내 목소리 맞추기', '상대와의 연결이 끊겼습니다.', '나'],
+fr: ['Jouer en ligne', 'Chacun sur son téléphone. Crée une partie et envoie le lien, ou entre le code reçu.', 'Créer une partie', 'Code de la partie', 'Rejoindre', 'Envoyer le lien', 'Lien copié', 'En attente de l’autre joueur… Garde cette page ouverte.', 'Connexion…', 'Partie introuvable. Vérifie le code et demande à l’autre joueur de garder la page ouverte.', 'Connexion impossible. Vérifie ta connexion ou essaie un autre réseau, puis réessaie.', 'Vous êtes connectés !', 'Règle ta voix. La partie démarre quand vous êtes prêts tous les deux.', 'Régler ma voix', 'La connexion avec l’autre joueur est coupée.', 'Toi', 'Adversaire au hasard', 'Contre un inconnu, à vitesse normale. Ni voix ni nom envoyés, mais la liaison directe peut lui montrer ton adresse IP.', 'Recherche d’un adversaire…', 'Personne pour l’instant. Reste ici, quelqu’un peut arriver, ou reviens en arrière pour inviter un ami.'],
+en: ['Play online', 'Each on your own phone. Create a game and send the link, or enter the code you received.', 'Create a game', 'Game code', 'Join', 'Send the link', 'Link copied', 'Waiting for the other player… Keep this page open.', 'Connecting…', 'Game not found. Check the code and ask the other player to keep the page open.', 'Could not connect. Check your connection or try another network, then try again.', 'You are connected!', 'Set up your voice. The game starts when you are both ready.', 'Set up my voice', 'The connection to the other player was lost.', 'You', 'Random opponent', 'Against a stranger, at normal speed. No voice or name is sent, but the direct link can show them your IP address.', 'Looking for an opponent…', 'Nobody yet. Stay here, someone may come, or go back and invite a friend.'],
+es: ['Jugar en línea', 'Cada uno en su teléfono. Crea una partida y envía el enlace, o introduce el código recibido.', 'Crear partida', 'Código de la partida', 'Unirse', 'Enviar el enlace', 'Enlace copiado', 'Esperando al otro jugador… Deja esta página abierta.', 'Conectando…', 'Partida no encontrada. Comprueba el código y pide al otro jugador que deje la página abierta.', 'No se pudo conectar. Comprueba tu conexión o prueba otra red y reinténtalo.', '¡Estáis conectados!', 'Ajusta tu voz. La partida empieza cuando los dos estéis listos.', 'Ajustar mi voz', 'Se ha perdido la conexión con el otro jugador.', 'Tú', 'Rival al azar', 'Contra un desconocido, a velocidad normal. No se envía ni tu voz ni tu nombre, pero la conexión directa puede mostrarle tu dirección IP.', 'Buscando rival…', 'Nadie por ahora. Quédate aquí por si llega alguien, o vuelve atrás e invita a un amigo.'],
+pt: ['Jogar online', 'Cada um no seu celular. Crie uma partida e envie o link, ou digite o código recebido.', 'Criar partida', 'Código da partida', 'Entrar', 'Enviar o link', 'Link copiado', 'Esperando o outro jogador… Deixe esta página aberta.', 'Conectando…', 'Partida não encontrada. Confira o código e peça ao outro jogador para deixar a página aberta.', 'Não foi possível conectar. Verifique sua conexão ou tente outra rede.', 'Vocês estão conectados!', 'Ajuste sua voz. A partida começa quando os dois estiverem prontos.', 'Ajustar minha voz', 'A conexão com o outro jogador caiu.', 'Você', 'Adversário aleatório', 'Contra um desconhecido, em velocidade normal. Sua voz e seu nome não são enviados, mas a conexão direta pode mostrar a ele seu endereço IP.', 'Procurando adversário…', 'Ninguém por enquanto. Fique aqui, alguém pode chegar, ou volte e convide um amigo.'],
+it: ['Gioca online', 'Ognuno sul proprio telefono. Crea una partita e invia il link, oppure inserisci il codice ricevuto.', 'Crea una partita', 'Codice della partita', 'Entra', 'Invia il link', 'Link copiato', 'In attesa dell’altro giocatore… Tieni aperta questa pagina.', 'Connessione…', 'Partita non trovata. Controlla il codice e chiedi all’altro giocatore di tenere aperta la pagina.', 'Connessione non riuscita. Controlla la rete o provane un’altra, poi riprova.', 'Siete connessi!', 'Regola la tua voce. La partita inizia quando siete pronti entrambi.', 'Regola la mia voce', 'La connessione con l’altro giocatore è caduta.', 'Tu', 'Avversario a caso', 'Contro uno sconosciuto, a velocità normale. Voce e nome non vengono inviati, ma la connessione diretta può mostrargli il tuo indirizzo IP.', 'Ricerca di un avversario…', 'Ancora nessuno. Resta qui, qualcuno può arrivare, oppure torna indietro e invita un amico.'],
+de: ['Online spielen', 'Jeder am eigenen Handy. Erstelle ein Spiel und schick den Link, oder gib den erhaltenen Code ein.', 'Spiel erstellen', 'Spielcode', 'Beitreten', 'Link senden', 'Link kopiert', 'Warten auf den anderen Spieler… Lass diese Seite offen.', 'Verbinden…', 'Spiel nicht gefunden. Prüfe den Code und bitte den anderen Spieler, die Seite offen zu lassen.', 'Verbindung nicht möglich. Prüfe deine Verbindung oder versuche ein anderes Netz.', 'Ihr seid verbunden!', 'Stelle deine Stimme ein. Das Spiel startet, wenn ihr beide bereit seid.', 'Stimme einstellen', 'Die Verbindung zum anderen Spieler ist abgebrochen.', 'Du', 'Zufälliger Gegner', 'Gegen Unbekannte, mit normalem Tempo. Stimme und Name werden nicht gesendet, aber die Direktverbindung kann deine IP-Adresse zeigen.', 'Gegner wird gesucht…', 'Noch niemand da. Bleib hier, vielleicht kommt jemand, oder geh zurück und lade einen Freund ein.'],
+nl: ['Online spelen', 'Ieder op een eigen telefoon. Maak een spel en stuur de link, of vul de ontvangen code in.', 'Spel maken', 'Spelcode', 'Meedoen', 'Link sturen', 'Link gekopieerd', 'Wachten op de andere speler… Houd deze pagina open.', 'Verbinden…', 'Spel niet gevonden. Controleer de code en vraag de andere speler de pagina open te houden.', 'Verbinden mislukt. Controleer je verbinding of probeer een ander netwerk.', 'Jullie zijn verbonden!', 'Stel je stem in. Het spel begint als jullie allebei klaar zijn.', 'Mijn stem instellen', 'De verbinding met de andere speler is verbroken.', 'Jij', 'Willekeurige tegenstander', 'Tegen een onbekende, op normale snelheid. Je stem en naam worden niet verstuurd, maar de directe verbinding kan je IP-adres tonen.', 'Tegenstander zoeken…', 'Nog niemand. Blijf hier, er kan iemand komen, of ga terug en nodig een vriend uit.'],
+pl: ['Graj online', 'Każdy na swoim telefonie. Utwórz grę i wyślij link albo wpisz otrzymany kod.', 'Utwórz grę', 'Kod gry', 'Dołącz', 'Wyślij link', 'Link skopiowany', 'Czekamy na drugiego gracza… Nie zamykaj tej strony.', 'Łączenie…', 'Nie znaleziono gry. Sprawdź kod i poproś drugiego gracza, by nie zamykał strony.', 'Nie udało się połączyć. Sprawdź połączenie lub spróbuj innej sieci.', 'Połączono!', 'Ustaw swój głos. Gra zacznie się, gdy oboje będziecie gotowi.', 'Ustaw mój głos', 'Utracono połączenie z drugim graczem.', 'Ty', 'Losowy przeciwnik', 'Z nieznajomym, przy zwykłej szybkości. Głos i imię nie są wysyłane, ale bezpośrednie połączenie może ujawnić twój adres IP.', 'Szukamy przeciwnika…', 'Na razie nikogo nie ma. Zostań tu, ktoś może się pojawić, albo wróć i zaproś znajomego.'],
+ro: ['Joacă online', 'Fiecare pe telefonul lui. Creează o partidă și trimite linkul sau introdu codul primit.', 'Creează o partidă', 'Codul partidei', 'Intră', 'Trimite linkul', 'Link copiat', 'Se așteaptă celălalt jucător… Ține pagina deschisă.', 'Se conectează…', 'Partida nu a fost găsită. Verifică codul și roagă-l pe celălalt jucător să țină pagina deschisă.', 'Conectare eșuată. Verifică conexiunea sau încearcă altă rețea.', 'Sunteți conectați!', 'Reglează-ți vocea. Partida începe când sunteți gata amândoi.', 'Reglează vocea mea', 'Conexiunea cu celălalt jucător s-a pierdut.', 'Tu', 'Adversar la întâmplare', 'Cu un necunoscut, la viteză normală. Vocea și numele nu se trimit, dar conexiunea directă îi poate arăta adresa ta IP.', 'Se caută un adversar…', 'Nimeni deocamdată. Rămâi aici, poate vine cineva, sau întoarce-te și invită un prieten.'],
+sv: ['Spela online', 'Var och en på sin telefon. Skapa ett spel och skicka länken, eller ange koden du fått.', 'Skapa spel', 'Spelkod', 'Gå med', 'Skicka länken', 'Länken kopierad', 'Väntar på den andra spelaren… Håll sidan öppen.', 'Ansluter…', 'Spelet hittades inte. Kontrollera koden och be den andra spelaren hålla sidan öppen.', 'Det gick inte att ansluta. Kontrollera anslutningen eller prova ett annat nät.', 'Ni är anslutna!', 'Ställ in din röst. Spelet börjar när ni båda är redo.', 'Ställ in min röst', 'Anslutningen till den andra spelaren bröts.', 'Du', 'Slumpad motståndare', 'Mot en främling, i normal fart. Röst och namn skickas inte, men den direkta anslutningen kan visa din IP-adress.', 'Söker motståndare…', 'Ingen här än. Stanna kvar, någon kan komma, eller gå tillbaka och bjud in en vän.'],
+ru: ['Играть онлайн', 'Каждый на своём телефоне. Создайте игру и отправьте ссылку или введите полученный код.', 'Создать игру', 'Код игры', 'Войти', 'Отправить ссылку', 'Ссылка скопирована', 'Ждём второго игрока… Не закрывайте страницу.', 'Подключение…', 'Игра не найдена. Проверьте код и попросите второго игрока не закрывать страницу.', 'Не удалось подключиться. Проверьте соединение или попробуйте другую сеть.', 'Вы подключены!', 'Настройте голос. Игра начнётся, когда оба будут готовы.', 'Настроить голос', 'Связь со вторым игроком потеряна.', 'Вы', 'Случайный соперник', 'С незнакомцем, на обычной скорости. Голос и имя не передаются, но при прямом соединении он может увидеть ваш IP-адрес.', 'Ищем соперника…', 'Пока никого. Подождите здесь, кто-нибудь может появиться, или вернитесь и пригласите друга.'],
+uk: ['Грати онлайн', 'Кожен на своєму телефоні. Створіть гру й надішліть посилання або введіть отриманий код.', 'Створити гру', 'Код гри', 'Увійти', 'Надіслати посилання', 'Посилання скопійовано', 'Чекаємо на іншого гравця… Не закривайте сторінку.', 'З’єднання…', 'Гру не знайдено. Перевірте код і попросіть іншого гравця не закривати сторінку.', 'Не вдалося з’єднатися. Перевірте з’єднання або спробуйте іншу мережу.', 'Вас з’єднано!', 'Налаштуйте голос. Гра почнеться, коли обоє будете готові.', 'Налаштувати голос', 'Зв’язок з іншим гравцем втрачено.', 'Ви', 'Випадковий суперник', 'З незнайомцем, на звичайній швидкості. Голос та ім’я не передаються, але при прямому з’єднанні він може побачити вашу IP-адресу.', 'Шукаємо суперника…', 'Поки нікого. Зачекайте тут, хтось може з’явитися, або поверніться й запросіть друга.'],
+tr: ['Çevrimiçi oyna', 'Herkes kendi telefonunda. Oyun kurup bağlantıyı gönder ya da aldığın kodu gir.', 'Oyun kur', 'Oyun kodu', 'Katıl', 'Bağlantıyı gönder', 'Bağlantı kopyalandı', 'Diğer oyuncu bekleniyor… Bu sayfayı açık tut.', 'Bağlanıyor…', 'Oyun bulunamadı. Kodu kontrol et ve diğer oyuncudan sayfayı açık tutmasını iste.', 'Bağlanılamadı. Bağlantını kontrol et veya başka bir ağ dene.', 'Bağlandınız!', 'Sesini ayarla. İkiniz de hazır olunca oyun başlar.', 'Sesimi ayarla', 'Diğer oyuncuyla bağlantı koptu.', 'Sen', 'Rastgele rakip', 'Bir yabancıya karşı, normal hızda. Sesin ve adın gönderilmez, ancak doğrudan bağlantı IP adresini ona gösterebilir.', 'Rakip aranıyor…', 'Şimdilik kimse yok. Burada kal, biri gelebilir ya da geri dönüp bir arkadaşını davet et.'],
+ar: ['العب عبر الإنترنت', 'كل لاعب على هاتفه. أنشئ مباراة وأرسل الرابط، أو أدخل الرمز الذي وصلك.', 'إنشاء مباراة', 'رمز المباراة', 'انضمام', 'إرسال الرابط', 'تم نسخ الرابط', 'في انتظار اللاعب الآخر… أبقِ هذه الصفحة مفتوحة.', 'جارٍ الاتصال…', 'لم يُعثر على المباراة. تحقق من الرمز واطلب من اللاعب الآخر إبقاء الصفحة مفتوحة.', 'تعذر الاتصال. تحقق من اتصالك أو جرّب شبكة أخرى.', 'تم الاتصال بينكما!', 'اضبط صوتك. تبدأ المباراة عندما يكون كلاكما مستعدًا.', 'ضبط صوتي', 'انقطع الاتصال باللاعب الآخر.', 'أنت', 'خصم عشوائي', 'ضد شخص لا تعرفه وبسرعة عادية. لا يُرسل صوتك ولا اسمك، لكن الاتصال المباشر قد يُظهر له عنوان IP الخاص بك.', 'جارٍ البحث عن خصم…', 'لا أحد حتى الآن. ابقَ هنا فقد يأتي أحدهم، أو ارجع وادعُ صديقًا.'],
+hi: ['ऑनलाइन खेलें', 'हर कोई अपने फ़ोन पर। खेल बनाकर लिंक भेजें, या मिला हुआ कोड डालें।', 'खेल बनाएँ', 'खेल का कोड', 'शामिल हों', 'लिंक भेजें', 'लिंक कॉपी हो गया', 'दूसरे खिलाड़ी का इंतज़ार… यह पेज खुला रखें।', 'कनेक्ट हो रहा है…', 'खेल नहीं मिला। कोड जाँचें और दूसरे खिलाड़ी से पेज खुला रखने को कहें।', 'कनेक्ट नहीं हो सका। अपना कनेक्शन जाँचें या दूसरा नेटवर्क आज़माएँ।', 'आप दोनों जुड़ गए!', 'अपनी आवाज़ सेट करें। दोनों के तैयार होते ही खेल शुरू होगा।', 'मेरी आवाज़ सेट करें', 'दूसरे खिलाड़ी से कनेक्शन टूट गया।', 'आप', 'कोई भी प्रतिद्वंद्वी', 'किसी अनजान व्यक्ति के साथ, सामान्य गति पर। आपकी आवाज़ या नाम नहीं भेजा जाता, लेकिन सीधे कनेक्शन से उसे आपका IP पता दिख सकता है।', 'प्रतिद्वंद्वी की तलाश…', 'अभी कोई नहीं है। यहीं रुकें, कोई आ सकता है, या वापस जाकर किसी दोस्त को बुलाएँ।'],
+id: ['Main online', 'Masing-masing di ponsel sendiri. Buat permainan dan kirim tautannya, atau masukkan kode yang diterima.', 'Buat permainan', 'Kode permainan', 'Gabung', 'Kirim tautan', 'Tautan disalin', 'Menunggu pemain lain… Biarkan halaman ini terbuka.', 'Menghubungkan…', 'Permainan tidak ditemukan. Periksa kodenya dan minta pemain lain membiarkan halaman terbuka.', 'Gagal terhubung. Periksa koneksimu atau coba jaringan lain.', 'Kalian terhubung!', 'Atur suaramu. Permainan dimulai saat kalian berdua siap.', 'Atur suaraku', 'Koneksi dengan pemain lain terputus.', 'Kamu', 'Lawan acak', 'Melawan orang tak dikenal, kecepatan normal. Suara dan namamu tidak dikirim, tetapi koneksi langsung bisa menampilkan alamat IP-mu kepadanya.', 'Mencari lawan…', 'Belum ada siapa pun. Tetap di sini, mungkin ada yang datang, atau kembali dan undang teman.'],
+vi: ['Chơi trực tuyến', 'Mỗi người một điện thoại. Tạo ván rồi gửi liên kết, hoặc nhập mã bạn nhận được.', 'Tạo ván', 'Mã ván chơi', 'Tham gia', 'Gửi liên kết', 'Đã sao chép liên kết', 'Đang chờ người chơi kia… Hãy giữ trang này mở.', 'Đang kết nối…', 'Không tìm thấy ván chơi. Hãy kiểm tra mã và nhờ người kia giữ trang mở.', 'Không thể kết nối. Hãy kiểm tra mạng hoặc thử mạng khác.', 'Đã kết nối!', 'Hãy chỉnh giọng của bạn. Ván chơi bắt đầu khi cả hai sẵn sàng.', 'Chỉnh giọng của tôi', 'Đã mất kết nối với người chơi kia.', 'Bạn', 'Đối thủ ngẫu nhiên', 'Đấu với người lạ, tốc độ vừa. Giọng và tên của bạn không được gửi đi, nhưng kết nối trực tiếp có thể cho họ thấy địa chỉ IP của bạn.', 'Đang tìm đối thủ…', 'Chưa có ai. Hãy ở lại đây, có thể sẽ có người đến, hoặc quay lại và mời bạn bè.'],
+zh: ['在线对战', '每人用自己的手机。创建对局并发送链接，或输入收到的代码。', '创建对局', '对局代码', '加入', '发送链接', '链接已复制', '正在等待另一位玩家… 请保持此页面打开。', '正在连接…', '找不到对局。请检查代码，并让对方保持页面打开。', '无法连接。请检查网络或换一个网络后重试。', '已连接！', '请校准你的声音。双方都准备好后开始。', '校准我的声音', '与另一位玩家的连接已断开。', '你', '随机对手', '与陌生人以普通速度对战。不会发送你的声音或姓名，但直接连接可能让对方看到你的 IP 地址。', '正在寻找对手…', '暂时没有人。请留在这里等待，或返回邀请朋友。'],
+ja: ['オンラインで遊ぶ', 'それぞれのスマホで遊びます。ゲームを作ってリンクを送るか、届いたコードを入力してください。', 'ゲームを作る', 'ゲームコード', '参加', 'リンクを送る', 'リンクをコピーしました', '相手を待っています… このページを開いたままにしてください。', '接続中…', 'ゲームが見つかりません。コードを確認し、相手にページを開いたままにしてもらってください。', '接続できません。通信状況を確認するか、別のネットワークをお試しください。', 'つながりました！', '声を調整してください。2人の準備ができたら始まります。', '声を調整する', '相手との接続が切れました。', 'あなた', 'ランダム対戦', '知らない人と、ふつうの速さで対戦します。声や名前は送られませんが、直接つながるため相手にIPアドレスが見えることがあります。', '対戦相手を探しています…', 'まだ誰もいません。このまま待つか、戻って友だちを招待してください。'],
+ko: ['온라인으로 하기', '각자 자기 휴대폰으로 합니다. 게임을 만들어 링크를 보내거나, 받은 코드를 입력하세요.', '게임 만들기', '게임 코드', '참가', '링크 보내기', '링크를 복사했습니다', '상대를 기다리는 중… 이 페이지를 열어 두세요.', '연결 중…', '게임을 찾을 수 없습니다. 코드를 확인하고 상대에게 페이지를 열어 두라고 하세요.', '연결할 수 없습니다. 연결 상태를 확인하거나 다른 네트워크를 사용해 보세요.', '연결되었습니다!', '목소리를 맞추세요. 둘 다 준비되면 게임이 시작됩니다.', '내 목소리 맞추기', '상대와의 연결이 끊겼습니다.', '나', '무작위 상대', '모르는 사람과 보통 속도로 대결합니다. 목소리와 이름은 전송되지 않지만, 직접 연결되므로 상대에게 IP 주소가 보일 수 있습니다.', '상대를 찾는 중…', '아직 아무도 없습니다. 여기서 기다리거나, 돌아가서 친구를 초대하세요.'],
 };
 const store = { get(k) { try { return localStorage.getItem('voixpong-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('voixpong-' + k, v); } catch {} } };
 let lang = [store.get('lang'), ...(navigator.languages || [navigator.language])].map(l => (l || '').slice(0, 2).toLowerCase()).map(l => l === 'in' ? 'id' : l).find(l => Object.hasOwn(LANGS, l)) || 'en';
@@ -318,7 +321,7 @@ function micError(e) {
 // Liaison directe entre les deux téléphones (WebRTC). Le serveur public de PeerJS ne sert qu'à les mettre en relation.
 // L'hôte est Rouge : il sert et compte les points. Chaque téléphone juge les balles qui arrivent sur SA raquette ;
 // en face, la balle attend sur la ligne le temps que le résultat arrive : personne ne perd de point à cause du réseau.
-const net = { me: null, peer: null, conn: null, code: '', ready: [false, false], remote: { y: .5, mouth: 0 }, wait: null, missed: false, seen: 0, tick: 0, sent: 0, until: 0, timers: [] };
+const net = { me: null, peer: null, conn: null, code: '', ready: [false, false], remote: { y: .5, mouth: 0 }, wait: null, missed: false, queue: null, random: false, seen: 0, tick: 0, sent: 0, until: 0, timers: [] };
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', cleanCode = s => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
 const online = () => net.me !== null, mine = () => !online() || turn === net.me;
 const num = (v, a, b, d) => Number.isFinite(v) ? clamp(v, a, b) : d;
@@ -335,7 +338,7 @@ function loadPeer() {
 function netClose() {
   net.timers.forEach(clearTimeout); clearInterval(net.beat);
   const { peer, conn } = net;
-  Object.assign(net, { me: null, starting: false, peer: null, conn: null, ready: [false, false], wait: null, missed: false, timers: [] });
+  Object.assign(net, { me: null, starting: false, queue: null, random: false, peer: null, conn: null, ready: [false, false], wait: null, missed: false, timers: [] });
   conn?.close(); peer?.destroy();
 }
 function openOnline(msg = '', code = '') {
@@ -389,9 +392,75 @@ function joinGame(code) {
   });
   net.tried = false;
 }
-function linked(c, me) {
+// File d'attente sans serveur à nous : des « places » au nom connu de tous sur le serveur PeerJS.
+// Place libre : on la prend et on attend. Place occupée : quelqu'un attend, on l'appelle.
+// Plusieurs places, au cas où l'occupant ne répond plus ; on revient toujours à la première pour ne manquer personne.
+const SLOTS = 4, slotId = k => 'voixpong-file1-' + k;
+async function quickMatch() {
+  netClose(); keepAwake();
+  const q = net.queue = { slot: 0, fails: 0, since: performance.now(), asleep: false };
+  waiting(T.searching); $('bigcode').hidden = false;
+  const tick = () => {
+    if (net.queue !== q) return;
+    const s = Math.floor((performance.now() - q.since) / 1000);
+    $('bigcode').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (s === 45) $('ostatus').textContent = T.quiet;
+    later(tick, 1000);
+  };
+  tick();
+  try { await loadPeer(); } catch { if (net.queue === q) openOnline(T.netErr); return; }
+  takeSlot(q);
+}
+function queuePeer(q, id, onError) {
+  const old = net.peer; net.peer = null; old?.destroy();
+  const peer = net.peer = id ? new Peer(id) : new Peer();
+  peer.here = () => net.queue === q && net.peer === peer && !net.conn && !q.asleep;
+  const retry = () => { if (++q.fails > 4) openOnline(T.netErr); else again(q, peer, 0, 1500); };
+  peer.on('open', () => { q.fails = 0; });
+  peer.on('disconnected', () => { if (peer.here() && !peer.destroyed) retry(); });
+  peer.on('error', e => { if (peer.here() && !onError(e)) retry(); });
+  return peer;
+}
+function again(q, peer, slot, wait) {
+  if (!peer.here() || peer.moving) return;
+  peer.moving = true; later(() => { if (peer.here()) { q.slot = slot; takeSlot(q); } }, wait);
+}
+function takeSlot(q) {
+  if (net.queue !== q || net.conn || q.asleep) return;
+  const peer = queuePeer(q, slotId(q.slot), e => { if (e.type === 'unavailable-id') { callSlot(q); return true; } });
+  peer.on('open', () => { if (q.slot) again(q, peer, 0, 20000); });
+  peer.on('connection', c => c.on('data', m => {
+    if (m?.t !== 'pick' || net.conn === c) return;
+    if (!peer.here()) { c.send({ t: 'busy' }); later(() => c.close(), 500); return; }
+    c.send({ t: 'ok' }); linked(c, 0, true);
+    peer.disconnect(); // libère la place ; la liaison entre les deux joueurs reste ouverte
+  }));
+}
+function callSlot(q) {
+  const retrySame = () => again(q, peer, q.slot, 300 + Math.random() * 700);
+  const peer = queuePeer(q, null, e => { if (e.type === 'peer-unavailable') { retrySame(); return true; } });
+  peer.on('open', () => {
+    if (!peer.here()) return;
+    const c = peer.connect(slotId(q.slot), { reliable: true, serialization: 'json' });
+    if (!c) return;
+    c.on('open', () => c.send({ t: 'pick' }));
+    c.on('data', m => {
+      if (net.conn === c) return;
+      if (m?.t === 'busy') again(q, peer, 0, 300 + Math.random() * 700);
+      else if (m?.t === 'ok') { if (peer.here()) linked(c, 1, true); else c.close(); }
+    });
+    later(() => again(q, peer, (q.slot + 1) % SLOTS, 0), 9000);
+  });
+}
+// Un téléphone en veille ne doit pas bloquer une place : il la quitte, puis la reprend à son retour.
+function queueSleep(hidden) {
+  const q = net.queue; if (!q || net.conn) return;
+  q.asleep = hidden;
+  if (hidden) { const p = net.peer; net.peer = null; p?.destroy(); } else if (window.Peer) { q.slot = 0; takeSlot(q); }
+}
+function linked(c, me, random = false) {
   net.timers.forEach(clearTimeout); net.timers = [];
-  Object.assign(net, { conn: c, me, ready: [false, false], seen: performance.now(), tick: performance.now() });
+  Object.assign(net, { conn: c, me, random, queue: null, ready: [false, false], seen: performance.now(), tick: performance.now() });
   const gone = () => { if (net.conn === c) { stopGuide(); closeMic(); openOnline(T.left); } };
   c.on('data', m => { if (net.conn === c && m && typeof m === 'object') { net.seen = performance.now(); onMessage(m); } });
   net.gone = gone; c.on('close', gone);
@@ -496,7 +565,7 @@ function guideServe(delay) { serve = guideOn || online() ? 2.4 : 1.8; if (guideO
 function showGuide() { for (const b of document.querySelectorAll('.guide')) { b.textContent = guideOn ? T.guideOn : T.guideOff; b.setAttribute('aria-pressed', guideOn); } }
 function newBall() {
   turn = (firstServe + serves++) % 2;
-  cross = +document.querySelector('[name=speed]:checked').value;
+  cross = net.random ? 2.6 : +document.querySelector('[name=speed]:checked').value;
   nextTravel = (Math.random() * .7 + .15) * (Math.random() < .5 ? -1 : 1);
   setBall(); send({ t: 'ball', turn, cross, travel: nextTravel, score: players.map(p => p.score) });
 }
@@ -670,6 +739,7 @@ $('go').onclick = async () => {
   else newGame();
 };
 $('toOnline').onclick = () => openOnline();
+$('quick').onclick = quickMatch;
 $('create').onclick = hostGame;
 $('joinForm').onsubmit = e => { e.preventDefault(); const c = cleanCode($('code').value); if (c.length === 5) joinGame(c); else $('code').focus(); };
 $('share').onclick = shareLink;
@@ -678,7 +748,7 @@ const clearHash = () => { if (location.hash) history.replaceState(null, '', loca
 const fromHash = () => { const c = cleanCode(location.hash.slice(1)); if (c.length === 5) openOnline('', c); };
 $('recal').onclick = () => calibrate(0);
 $('quit').onclick = () => { stopGuide(); closeMic(); lock?.release?.().catch(() => {}); home(); clearHash(); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (stream) { ac?.resume(); keepAwake(); } });
+document.addEventListener('visibilitychange', () => { queueSleep(document.hidden); if (document.hidden) pause(); else if (stream) { ac?.resume(); keepAwake(); } });
 addEventListener('pagehide', () => send({ t: 'bye' }));
 addEventListener('resize', size);
 for (const l in LANGS) $('lang').add(new Option(LANGS[l][0], l, false, l === lang));
