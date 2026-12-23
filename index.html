@@ -23,6 +23,9 @@ p{margin:0}
 .card{pointer-events:auto;width:min(100%,400px);background:#fff;border-radius:28px;padding:22px;display:grid;gap:14px;text-align:center;box-shadow:0 8px 0 rgba(27,16,51,.35)}
 button{font:600 16px/1.2 Rubik,system-ui,sans-serif;min-height:48px;border:0;border-radius:16px;padding:10px 16px;background:#ece8f5;color:var(--ink);cursor:pointer}
 button.main{font:400 24px/1 "Lilita One",Rubik,sans-serif;min-height:60px;background:var(--ball);box-shadow:0 5px 0 #d79e00}
+a.main{display:grid;place-items:center;font:400 24px/1 "Lilita One",Rubik,sans-serif;min-height:60px;border-radius:16px;padding:10px 16px;text-decoration:none}
+.main.net{background:#2a3fd6;color:#fff;box-shadow:0 5px 0 #18258c}
+button.main.net:active{box-shadow:0 1px 0 #18258c}
 button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #d79e00}
 button:focus-visible,input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
 .row{display:flex;gap:8px}.row>*{flex:1}
@@ -48,7 +51,7 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
 #pause{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:48px;padding:0;background:var(--ink);display:grid;place-items:center}
 #pause::before{content:"";width:14px;height:18px;border:solid #fff;border-width:0 5px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-height:480px){.card{gap:9px;padding:14px 18px}#home .card{width:min(100%,640px);gap:7px;padding:10px 18px}#home h1{font-size:30px}#online .card{width:min(100%,640px)}.duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.duo p{grid-column:1/-1}#calib{align-items:safe center}button.main{min-height:50px}#calib .card{width:min(56%,400px)}#menu .card{width:min(100%,480px)}}
+@media(max-height:480px){.card{gap:9px;padding:14px 18px}#home .card{width:min(100%,640px);gap:7px;padding:10px 18px}#home h1{font-size:30px}#online .card{width:min(100%,640px)}.duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.duo p{grid-column:1/-1}#calib{align-items:safe center}button.main,a.main{min-height:50px;font-size:20px}#calib .card{width:min(56%,400px)}#menu .card{width:min(100%,480px)}}
 </style>
 </head>
 <body>
@@ -67,7 +70,7 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
   <div class="row"><button class="guide"></button><select id="lang"></select></div>
   <p id="err" class="err" role="alert" hidden></p>
   <div class="duo"><button class="main" id="start" data-t="play"></button>
-  <button id="toOnline" data-t="online"></button></div>
+  <button class="main net" id="toOnline" data-t="online"></button><a class="main net" id="webOnline" href="https://3xivcl-commits.github.io/voixpong/" target="_blank" rel="noopener" data-t="online" hidden></a></div>
   <claude-share></claude-share>
 </div></main>
 
@@ -679,7 +682,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 addEventListener('pagehide', () => send({ t: 'bye' }));
 addEventListener('resize', size);
 for (const l in LANGS) $('lang').add(new Option(LANGS[l][0], l, false, l === lang));
-size(); setLang(lang); showGuide(); home(); if (window.claude) $('toOnline').hidden = true; else { fromHash(); addEventListener('hashchange', fromHash); }
+size(); setLang(lang); showGuide(); home(); 
+// La page Claude interdit les liaisons directes : le bouton y mène à la version web.
+if (window.claude && !location.hostname.endsWith('github.io')) { $('toOnline').hidden = true; $('webOnline').hidden = false; } else { fromHash(); addEventListener('hashchange', fromHash); }
 requestAnimationFrame(frame);
 </script>
 </body>
