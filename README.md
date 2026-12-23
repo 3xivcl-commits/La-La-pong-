@@ -6,6 +6,7 @@ Pong à deux sur un seul téléphone, contrôlé à la voix : plus aigu, la raqu
 
 - **Calibrage** : chaque joueur tient une note grave confortable, puis monte d'une octave. Les 12 demi-tons de *sa* voix couvrent toute la hauteur du terrain, donc une voix grave et une voix aiguë ont exactement la même amplitude à parcourir.
 - **Chacun son tour** : un seul micro ne sépare pas de façon fiable deux voix simultanées. Seul le joueur vers qui va la balle (moitié éclairée) contrôle sa raquette ; l'autre se tait.
+- **Voix guide** : une voix de synthèse chante la note à reproduire, au calibrage et à chaque échange. Le micro est ignoré pendant ce temps. Désactivable avant la partie ou en pause.
 - Premier à 5 points. La balle accélère à chaque échange, le service alterne.
 
 ## Lancer
