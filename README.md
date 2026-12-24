@@ -1,6 +1,17 @@
-# La La Pong
+# La La Party
 
-Pong contrôlé à la voix, seul contre un robot, à deux sur un téléphone ou en ligne : plus aigu, la raquette monte ; plus grave, elle descend.
+Six mini-jeux contrôlés par la voix, sur téléphone. Chacun utilise la voix autrement :
+
+| Jeu | La voix sert à |
+|---|---|
+| **La La Pong** | bouger la raquette avec la hauteur, seul, à deux ou en ligne |
+| **La La Fly** | voler dans des anneaux qui dessinent un air connu |
+| **La La Dragon** | avancer en chantant, se taire quand le dragon ouvre l'œil |
+| **La La Hop** | sauter au son, plus haut si le son dure |
+| **La La Zen** | tenir une note stable pour rester sur le fil |
+| **La La Echo** | répéter une mélodie de plus en plus longue |
+
+`games.js` contient les cinq jeux solo et le menu, `games-lang.js` leurs textes ; La La Pong et la détection de la voix sont dans `index.html`. La suite décrit La La Pong.
 
 ## Règles
 
@@ -24,7 +35,7 @@ Les téléphones se relient directement en WebRTC via [PeerJS](https://peerjs.co
 
 ## Lancer
 
-Tout est dans `index.html` (plus `peerjs.min.js`, chargé seulement en ligne), sans compilation. Le micro exige `https` (ou `localhost`) :
+Aucune compilation. `peerjs.min.js` n'est chargé que pour jouer en ligne. Le micro exige `https` (ou `localhost`) :
 
     python3 -m http.server 8000
 

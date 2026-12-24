@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La La Pong</title>
-<meta name="claude:search" content="Jeu de Pong à deux sur un seul téléphone, contrôlé par la voix. Chaque joueur calibre sa propre octave, puis monte ou descend sa raquette en chantant plus aigu ou plus grave. Une voix guide peut chanter la note à reproduire. Mode solo contre un robot. Mode en ligne à deux téléphones avec un code. Interface en 20 langues. Terrain rouge et bleu, raquettes à visage qui ouvrent la bouche. Voice-controlled two-player Pong, pitch game, singing game.">
-<meta name="apple-mobile-web-app-title" content="La La Pong">
+<title>La La Party</title>
+<meta name="claude:search" content="La La Party, six mini-jeux contrôlés par la voix sur téléphone : La La Pong (raquette à la hauteur de la voix, seul, à deux ou en ligne), Fly (voler dans des anneaux en chantant un air connu), Dragon (chanter puis se taire), Hop (sauter au son), Zen (tenir une note), Echo (répéter une mélodie). Couleurs vives, personnages qui chantent, 20 langues. Voice party games.">
+<meta name="apple-mobile-web-app-title" content="La La Party">
 <meta name="theme-color" content="#1b1033">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,7 +41,16 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
 .duo,#waiting{display:grid;gap:14px}
 #code{width:0;font:600 18px Rubik,system-ui,sans-serif;min-height:48px;border:2px solid #cfc6e4;border-radius:16px;padding:0 10px;text-align:center;text-transform:uppercase;color:var(--ink);background:#fff}#joinForm #code{flex:1.5;padding:0 4px}#code::placeholder{text-transform:none;font-size:14px;color:#6b5f8a}#code:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .small{font-size:14px;line-height:1.35}
-#home .card{position:relative}#home h1{padding:0 44px;font-size:36px;white-space:nowrap}#gear{position:absolute;top:14px;right:14px;width:48px;padding:0;display:grid;place-items:center}
+#home .card{position:relative}#home h1{padding:0 44px;font-size:36px;white-space:nowrap}.gear{width:48px;padding:0;display:grid;place-items:center;flex:none}#gear{position:absolute;top:14px;right:14px}
+#hub{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ball);overflow-y:auto}
+#hub header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
+#hub h1{font-size:clamp(34px,10vmin,46px)}#hub .gear{background:#fff}
+#tiles{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr)}
+.tile{border-radius:0;padding:10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
+.tile svg{flex:1 1 0;min-height:70px;max-height:190px;width:100%}.tile b{font:400 22px/1.1 "Lilita One",Rubik,sans-serif;color:#1b1033;background:#fff;border-radius:12px;padding:5px 12px}
+.tile small{font:600 14px/1.3 Rubik,system-ui,sans-serif;min-height:18px;color:#1b1033;background:#fff;border-radius:8px;padding:0 8px}.tile small:empty{visibility:hidden}
+.tile:focus-visible{outline:4px solid #fff;outline-offset:-8px}.tile:active svg{transform:scale(1.06)}
+@media(min-aspect-ratio:1/1){#tiles{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(118px,1fr)}#hub header{padding:8px 16px}.tile{padding:6px}.tile svg{min-height:52px}}
 #diag{color:#6b5f8a;overflow-wrap:anywhere}
 #bigcode{font:400 54px/1 "Lilita One",Rubik,sans-serif;letter-spacing:.12em;padding-left:.12em;-webkit-user-select:text;user-select:text}
 .err{background:#ffe1da;border-radius:14px;padding:12px;text-align:left;font-size:15px}
@@ -63,13 +72,19 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
 <button id="pause" aria-label="Pause" hidden></button>
 <div id="live" class="sr" aria-live="polite"></div>
 
+<main id="hub" hidden>
+  <header><div><h1>La La Party</h1><p data-t="hubTag"></p></div><button id="gear2" class="gear"></button></header>
+  <div id="tiles"></div>
+  <claude-share></claude-share>
+</main>
+
 <main id="home" class="screen"><div class="card">
-  <button id="gear"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.6" stroke-width="3.2"/><circle cx="12" cy="12" r="9" stroke-width="3.4" stroke-dasharray="3.53 3.54"/></g></svg></button>
+  <button id="gear" class="gear"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.6" stroke-width="3.2"/><circle cx="12" cy="12" r="9" stroke-width="3.4" stroke-dasharray="3.53 3.54"/></g></svg></button>
   <h1>La La Pong</h1>
   <p data-t="desc"></p>
   <p id="err" class="err" role="alert" hidden></p>
   <div class="duo modes"><button class="main" id="toLocal" data-t="local"></button><button class="main net" id="toOnline" data-t="online"></button><a class="main net" id="webOnline" href="https://3xivcl-commits.github.io/La-La-pong-/" target="_blank" rel="noopener" data-t="online" hidden></a></div>
-  <claude-share></claude-share>
+  <button id="toHub" data-t="allGames"></button>
 </div></main>
 
 <section id="local" class="screen" hidden><div class="card">
@@ -132,6 +147,8 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
   <div class="row"><button id="recal" data-t="recal"></button><button id="quit" data-t="home"></button></div>
 </div></section>
 
+<script src="games-lang.js"></script>
+<script src="games.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FIELD = ['#f4442e', '#2a3fd6'], SKIN = ['#ffd8c4', '#c9dcff'], INK = '#1b1033', BALL = '#ffd23f';
@@ -200,11 +217,11 @@ const say = (key, i) => T[key].replace('{p}', NAMES[i]);
 let solo = false;
 function nameSides() { NAMES = [T.red, solo ? T.robot : T.blue]; }
 function setLang(l) {
-  lang = l; T = Object.fromEntries(KEYS.map((k, i) => [k, LANGS[l][i]]).concat(NET_KEYS.map((k, i) => [k, NET[l][i]])));
+  lang = l; T = Object.fromEntries(KEYS.map((k, i) => [k, LANGS[l][i]]).concat(NET_KEYS.map((k, i) => [k, NET[l][i]]), GAME_KEYS.map((k, i) => [k, GAME_TXT[l][i]])));
   nameSides(); NOTES = T.notes.split(' ');
   document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = T[e.dataset.t];
-  $('pause').setAttribute('aria-label', T.pause); $('code').placeholder = T.codeL; $('code').setAttribute('aria-label', T.codeL); $('gear').setAttribute('aria-label', T.settings); $('lang').setAttribute('aria-label', T.language);
+  $('pause').setAttribute('aria-label', T.pause); $('code').placeholder = T.codeL; $('code').setAttribute('aria-label', T.codeL); for (const e of document.querySelectorAll('.gear')) e.setAttribute('aria-label', T.settings); $('lang').setAttribute('aria-label', T.language);
 }
 
 /* ---------- Hauteur de la voix (autocorrélation normalisée, méthode McLeod) ---------- */
@@ -246,7 +263,7 @@ function detectPitch(input, sampleRate) {
 
 /* ---------- Micro ---------- */
 let ac, stream, analyser, buf, muteUntil = 0;
-const voice = { on: false, midi: 0, level: 0, noise: .003, hist: [], jump: 0, last: 0 };
+const voice = { on: false, midi: 0, level: 0, noise: .003, hist: [], jump: 0, last: 0, loud: false, power: 0, peak: .05 };
 async function openMic() {
   ac ||= new (window.AudioContext || window.webkitAudioContext)();
   ac.resume();
@@ -258,14 +275,18 @@ async function openMic() {
   analyser = ac.createAnalyser(); analyser.fftSize = 4096;
   buf = new Float32Array(analyser.fftSize);
   ac.createMediaStreamSource(stream).connect(hp).connect(lp).connect(analyser);
-  stream.getAudioTracks()[0].onended = () => { closeMic(); if (mode !== 'online' && mode !== 'found') home(T.micStopped); };
+  stream.getAudioTracks()[0].onended = () => { closeMic(); if (mode === 'hub' || mode === 'online' || mode === 'found') return; if (game) introGame(T.micStopped); else home(T.micStopped); };
 }
 function closeMic() { stream?.getTracks().forEach(t => { t.onended = null; t.stop(); }); stream = analyser = null; resetVoice(); }
 function resetVoice() { voice.on = false; voice.level = 0; voice.hist = []; voice.jump = 0; }
 function listen(now) {
-  if (!analyser || now < muteUntil) { resetVoice(); return; }
+  if (!analyser || now < muteUntil) { resetVoice(); voice.loud = false; voice.power = 0; return; }
   analyser.getFloatTimeDomainData(buf);
   const r = detectPitch(buf, ac.sampleRate), loud = r.rms > Math.max(.005, voice.noise * 2.2);
+  // Puissance de 0 à 1, entre le bruit de fond et le son le plus fort entendu : s'adapte à chaque micro.
+  const gate = Math.max(.005, voice.noise * 2.2);
+  voice.loud = loud; if (r.rms > voice.peak) voice.peak = r.rms; else voice.peak = Math.max(.05, voice.peak * .9997);
+  voice.power = loud ? clamp(Math.log(r.rms / gate) / Math.log(voice.peak / gate), 0, 1) : 0;
   if (!r.freq || r.clarity < .8 || !loud) {
     if (r.clarity < .6) voice.noise = clamp(voice.noise + (r.rms - voice.noise) * .02, .001, .02);
     if (now - voice.last > 120) resetVoice();
@@ -327,9 +348,9 @@ const cal = { p: 0, step: 1, hold: 0, samples: [], done: 0, only: false };
 let lock;
 async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch {} }
 
-function show(id) { for (const s of ['home', 'calib', 'menu', 'online', 'settings', 'local']) $(s).hidden = s !== id; $('pause').hidden = mode !== 'play'; }
+function show(id) { for (const s of ['home', 'calib', 'menu', 'online', 'settings', 'local', 'hub']) $(s).hidden = s !== id; $('pause').hidden = mode !== 'play' && mode !== 'game'; }
 function home(msg) {
-  netClose(); solo = false; nameSides();
+  netClose(); solo = false; game = G = null; nameSides();
   mode = 'home'; show('home'); players.forEach(p => p.score = 0);
   $('err').hidden = !msg; $('err').textContent = msg || '';
   Object.assign(ball, { x: .5, y: .5, vx: .4, vy: .3, trail: [] }); turn = 1;
@@ -560,7 +581,8 @@ function calibrate(p) {
   Object.assign(cal, { p, step: 1, hold: 0, samples: [], done: 0 });
   stopGuide(); mode = 'calib'; turn = p; players[p].low = null; players[p].y = yOf(0); resetVoice();
   $('calib').dataset.p = p; $('calib').style.setProperty('--c', FIELD[p]);
-  $('ct').textContent = say('lowT', p);
+  // Seul, inutile de nommer le joueur.
+  $('ct').textContent = game || solo || online() ? T.lowT.replace(/\{p\}[,:，の]?\s*/, '').replace(/^./, c => c.toUpperCase()) : say('lowT', p);
   $('cd').textContent = T.lowD;
   $('tools').hidden = true; $('examples').hidden = false; $('note').textContent = '–'; $('bar').firstElementChild.style.width = 0;
   show('calib');
@@ -574,7 +596,7 @@ function toTop() {
 function playOctave(delay = 0) { const low = players[cal.p].low; guideSing([low, low + OCT], .8, delay); }
 function calibTick(dt, now) {
   const P = players[cal.p];
-  if (cal.done) { if (now > cal.done) online() ? voiceReady() : cal.p === 0 && !solo ? calibrate(1) : ready(); return; }
+  if (cal.done) { if (now > cal.done) online() ? voiceReady() : game ? playGame() : cal.p === 0 && !solo ? calibrate(1) : ready(); return; }
   $('note').textContent = voice.on ? noteName(voice.midi) : '–';
   if (cal.step === 1) {
     if (voice.on) {
@@ -600,7 +622,7 @@ function calibTick(dt, now) {
 function shift(s) { const P = players[cal.p]; P.low = clamp(P.low + s, 36, 72); cal.hold = 0; guideSing([P.low + OCT], .7); }
 
 /* ---------- Partie ---------- */
-function menu(kind, title, text, action) { mode = kind; $('mt').textContent = title; $('md').textContent = text; $('go').textContent = action; $('go').hidden = !action; $('recal').hidden = online(); $('menu').querySelector('.guide').hidden = kind !== 'pause'; show('menu'); }
+function menu(kind, title, text, action) { mode = kind; $('mt').textContent = title; $('md').textContent = text; $('go').textContent = action; $('go').hidden = !action; $('recal').hidden = online() || !!(game && !game.pitch); $('quit').textContent = game ? T.allGames : T.home; $('menu').querySelector('.guide').hidden = kind !== 'pause'; show('menu'); }
 function ready() { menu('ready', T.readyT, solo ? T.soloD : T.readyD, T.go); }
 const scoreLine = () => `${NAMES[0]} ${players[0].score} – ${players[1].score} ${NAMES[1]}`;
 function newGame() { players.forEach(p => { p.score = 0; p.y = .5; }); firstServe = Math.random() < .5 ? 0 : 1; serves = 0; mode = 'play'; show(); newBall(); }
@@ -695,7 +717,7 @@ function demo(dt, now) {
   move(dt);
   if (turn ? ball.x > 1 - PX - .025 : ball.x < PX + .025) { ball.vx = (turn ? -1 : 1) * .4; ball.vy = (Math.random() - .5) * .8; turn = 1 - turn; }
 }
-function pause(remote) { if (mode !== 'play') return; stopGuide(); menu('pause', T.pause, scoreLine(), T.resume); if (remote !== true) send({ t: 'pause' }); }
+function pause(remote) { if (mode === 'game') { stopGuide(); menu('gpause', T.pause, `${T.score} ${G.score}`, T.resume); $('menu').querySelector('.guide').hidden = true; return; } if (mode !== 'play') return; stopGuide(); menu('pause', T.pause, scoreLine(), T.resume); if (remote !== true) send({ t: 'pause' }); }
 function resume(remote) { if (mode !== 'pause') return; mode = 'play'; show(); if (serve > 0) guideServe(.1); if (remote !== true) send({ t: 'resume' }); }
 
 /* ---------- Dessin ---------- */
@@ -733,6 +755,8 @@ function ladder(i) {
   }
 }
 function draw() {
+  if (mode === 'hub') return;
+  if (game && mode[0] === 'g') { gameDraw(); return; }
   const solo = mode === 'calib' ? cal.p : -1;
   for (const i of [0, 1]) {
     if (solo >= 0 && solo !== i) continue;
@@ -773,7 +797,7 @@ let prev = performance.now();
 function frame(now) {
   const dt = clamp((now - prev) / 1000, 0, .04); prev = now;
   listen(now);
-  if (mode === 'calib') calibTick(dt, now); else if (mode === 'play') playTick(dt, now); else if (mode === 'home' || mode === 'online') demo(dt, now);
+  if (mode === 'calib') calibTick(dt, now); else if (mode === 'game') gameTick(dt, now); else if (mode === 'play') playTick(dt, now); else if (mode === 'home' || mode === 'online') demo(dt, now);
   for (const i of [0, 1]) if (mode !== 'home' && mode !== 'online' || i !== turn) {
     const sings = voice.on && i === (mode === 'calib' ? cal.p : side() ?? turn) && (mode === 'play' || mode === 'calib');
     const bot = solo && i === 1 && turn === 1 && mode === 'play' && serve <= 0 && robot.wait <= 0;
@@ -800,6 +824,7 @@ $('redo').onclick = () => calibrate(cal.p);
 $('pause').onclick = pause;
 $('go').onclick = async () => {
   ac?.resume();
+  if (game) { gameGo(); return; }
   if (mode === 'pause') resume();
   else if (mode === 'found') {
     $('go').disabled = true;
@@ -817,20 +842,25 @@ $('share').onclick = shareLink;
 $('toFriend').onclick = () => { $('lobby').hidden = $('oerr').hidden = true; $('friend').hidden = false; };
 // Retour : un niveau à la fois.
 $('back').onclick = () => { const top = !$('lobby').hidden; closeMic(); clearHash(); if (top) home(); else openOnline(); };
-$('gear').onclick = () => show('settings');
+$('gear2').innerHTML = $('gear').innerHTML; $('tiles').innerHTML = tilesHTML();
+let settingsFrom = 'hub';
+$('gear').onclick = () => { settingsFrom = 'home'; show('settings'); };
+$('gear2').onclick = () => { settingsFrom = 'hub'; show('settings'); };
+$('toHub').onclick = hub;
+for (const e of document.querySelectorAll('.tile')) e.onclick = () => e.dataset.game === 'pong' ? home() : openGame(e.dataset.game);
 $('toLocal').onclick = () => show('local');
 $('closeLocal').onclick = () => show('home');
-$('closeSettings').onclick = () => show('home');
+$('closeSettings').onclick = () => { show(settingsFrom); refreshHub(); };
 for (const e of document.querySelectorAll('[name=speed]')) { if (store.get('speed') === e.id) e.checked = true; e.onchange = () => store.set('speed', e.id); }
 const clearHash = () => { if (location.hash) history.replaceState(null, '', location.href.split('#')[0]); };
 const fromHash = () => { const c = cleanCode(location.hash.slice(1)); if (c.length === 5) openOnline('', c); };
 $('recal').onclick = () => calibrate(0);
-$('quit').onclick = () => { stopGuide(); closeMic(); lock?.release?.().catch(() => {}); home(); clearHash(); };
+$('quit').onclick = () => { if (game) { hub(); return; } stopGuide(); closeMic(); lock?.release?.().catch(() => {}); home(); clearHash(); };
 document.addEventListener('visibilitychange', () => { queueSleep(document.hidden); if (document.hidden) pause(); else if (stream) { ac?.resume(); keepAwake(); } });
 addEventListener('pagehide', () => send({ t: 'bye' }));
 addEventListener('resize', size);
 for (const l in LANGS) $('lang').add(new Option(LANGS[l][0], l, false, l === lang));
-size(); setLang(lang); showGuide(); home(); 
+size(); setLang(lang); showGuide(); hub();
 // La page Claude interdit les liaisons directes : le bouton y mène à la version web.
 if (window.claude && !location.hostname.endsWith('github.io')) { $('toOnline').hidden = true; $('webOnline').hidden = false; } else { fromHash(); addEventListener('hashchange', fromHash); }
 requestAnimationFrame(frame);
