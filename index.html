@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Diapong</title>
+<title>La La Pong</title>
 <meta name="claude:search" content="Jeu de Pong à deux sur un seul téléphone, contrôlé par la voix. Chaque joueur calibre sa propre octave, puis monte ou descend sa raquette en chantant plus aigu ou plus grave. Une voix guide peut chanter la note à reproduire. Mode en ligne à deux téléphones avec un code. Interface en 20 langues. Terrain rouge et bleu, raquettes à visage qui ouvrent la bouche. Voice-controlled two-player Pong, pitch game, singing game.">
-<meta name="apple-mobile-web-app-title" content="Diapong">
+<meta name="apple-mobile-web-app-title" content="La La Pong">
 <meta name="theme-color" content="#1b1033">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,7 +62,7 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
 <div id="live" class="sr" aria-live="polite"></div>
 
 <main id="home" class="screen"><div class="card">
-  <h1>Diapong</h1>
+  <h1>La La Pong</h1>
   <p data-t="desc"></p>
   <fieldset><legend data-t="speed"></legend>
     <label><input type="radio" name="speed" id="s0" value="3.4"><span data-t="slow"></span></label>
@@ -502,7 +502,7 @@ function onMessage(m) {
 }
 async function shareLink() {
   const url = location.href.split('#')[0] + '#' + net.code;
-  try { if (navigator.share) await navigator.share({ title: 'Diapong', url }); else { await navigator.clipboard.writeText(url); $('share').textContent = T.copied; later(() => $('share').textContent = T.share, 2000); } } catch {}
+  try { if (navigator.share) await navigator.share({ title: 'La La Pong', url }); else { await navigator.clipboard.writeText(url); $('share').textContent = T.copied; later(() => $('share').textContent = T.share, 2000); } } catch {}
 }
 
 /* ---------- Calibrage ---------- */
