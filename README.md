@@ -1,4 +1,4 @@
-# Voix Pong
+# Diapong
 
 Pong à deux sur un seul téléphone, contrôlé à la voix : plus aigu, la raquette monte ; plus grave, elle descend.
 
