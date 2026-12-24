@@ -11,6 +11,10 @@ Six mini-jeux contrôlés par la voix, sur téléphone. Chacun utilise la voix a
 | **La La Zen** | tenir une note stable pour rester sur le fil |
 | **La La Echo** | répéter une mélodie de plus en plus longue |
 
+**À plusieurs** : le mode soirée enchaîne les cinq jeux solo pour 2 à 6 joueurs sur le même téléphone (chacun garde son calibrage), et chaque jeu a aussi « Jouer à plusieurs ». « Défier un ami » partage un lien `#duel-<jeu>-<graine>-<score>` : le hasard vient de la graine, donc le parcours est identique.
+
+**Défi du jour** : jeu, règle spéciale et parcours tirés de la date (`dailyInfo`), trois essais, trois étoiles (`STARS`), série de jours gardée sur le téléphone. Lien direct : `#defi`.
+
 `games.js` contient les cinq jeux solo et le menu, `games-lang.js` leurs textes ; La La Pong et la détection de la voix sont dans `index.html`. La suite décrit La La Pong.
 
 ## Règles
