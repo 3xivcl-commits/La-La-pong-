@@ -6,8 +6,8 @@ Pong contrôlé à la voix, seul contre un robot, à deux sur un téléphone ou 
 
 - **Calibrage** : chaque joueur tient une note grave confortable, puis monte d'une octave. Les 12 demi-tons de *sa* voix couvrent toute la hauteur du terrain, donc une voix grave et une voix aiguë ont exactement la même amplitude à parcourir.
 - **Chacun son tour** : un seul micro ne sépare pas de façon fiable deux voix simultanées. Seul le joueur vers qui va la balle (moitié éclairée) contrôle sa raquette ; l'autre se tait.
-- **Voix guide** : une voix de synthèse chante la note à reproduire, au calibrage et à chaque échange. Le micro est ignoré pendant ce temps. Activée par défaut, désactivable à l'accueil, avant la partie ou en pause.
-- **20 langues** : la langue du téléphone est choisie automatiquement, modifiable à l'accueil. Les textes sont dans `LANGS` (`index.html`).
+- **Voix guide** : une voix de synthèse chante la note à reproduire, au calibrage et à chaque échange. Le micro est ignoré pendant ce temps. Activée par défaut, désactivable dans les réglages (roue dentée) ou en pause.
+- **20 langues** : la langue du téléphone est choisie automatiquement, modifiable dans les réglages. Les textes sont dans `LANGS` (`index.html`).
 - Premier à 5 points. La balle accélère à chaque échange, le service alterne.
 
 ## Solo
