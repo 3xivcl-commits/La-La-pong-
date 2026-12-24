@@ -1,6 +1,6 @@
 # La La Pong
 
-Pong à deux sur un seul téléphone, contrôlé à la voix : plus aigu, la raquette monte ; plus grave, elle descend.
+Pong contrôlé à la voix, seul contre un robot, à deux sur un téléphone ou en ligne : plus aigu, la raquette monte ; plus grave, elle descend.
 
 ## Règles
 
@@ -9,6 +9,10 @@ Pong à deux sur un seul téléphone, contrôlé à la voix : plus aigu, la raqu
 - **Voix guide** : une voix de synthèse chante la note à reproduire, au calibrage et à chaque échange. Le micro est ignoré pendant ce temps. Activée par défaut, désactivable à l'accueil, avant la partie ou en pause.
 - **20 langues** : la langue du téléphone est choisie automatiquement, modifiable à l'accueil. Les textes sont dans `LANGS` (`index.html`).
 - Premier à 5 points. La balle accélère à chaque échange, le service alterne.
+
+## Solo
+
+« Jouer seul » : on affronte un robot, qui se trompe moins souvent quand la vitesse choisie est plus grande.
 
 ## En ligne
 
