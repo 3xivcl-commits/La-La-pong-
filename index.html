@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La La Pong</title>
-<meta name="claude:search" content="La La Pong, jeu de Pong contrôlé par la voix sur téléphone. Chaque joueur calibre son octave, puis monte ou descend en chantant plus aigu ou plus grave. Seul contre un robot, à deux sur un téléphone ou en ligne. Décor 3D façon petit théâtre rouge et bleu, deux personnages en pâte à modeler qui chantent, balle jaune. Voice pitch pong game, 20 langues.">
+<meta name="claude:search" content="La La Pong, jeu de Pong contrôlé par la voix sur téléphone. Chaque joueur calibre son octave, puis monte ou descend en chantant plus aigu ou plus grave. Seul contre un robot, à deux sur un téléphone ou en ligne. Décor 3D façon petit théâtre rouge et bleu, deux personnages dessinés en 2D qui chantent, balle jaune. Voice pitch pong game, 20 langues.">
 <meta name="apple-mobile-web-app-title" content="La La Pong">
 <meta name="theme-color" content="#1b1033">
 <meta name="mobile-web-app-capable" content="yes">
@@ -159,7 +159,7 @@ fieldset span{background:linear-gradient(#f6f1ff,#e6dcf6);box-shadow:inset 0 2px
 
 <script>
 const $ = id => document.getElementById(id);
-const FIELD = ['#f4442e', '#2a3fd6'], SKIN = ['#ffd8c4', '#c9dcff'], INK = '#1b1033', BALL = '#ffd23f';
+const FIELD = ['#f4442e', '#2a3fd6'], INK = '#1b1033', BALL = '#ffd23f';
 const PH = .25, PX = .15, WIN = 5, OCT = 12;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -735,20 +735,52 @@ function size() {
 const font = px => `400 ${px}px "Lilita One",Rubik,sans-serif`;
 function text(s, x, y, px, color, align = 'center', max = 1e4) { g.font = font(px); g.font = font(px * Math.min(1, max / g.measureText(s).width)); g.direction = lang === 'ar' ? 'rtl' : 'ltr'; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); }
 function pill(x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); }
-function face(i) {
-  const P = players[i], w = clamp(W * .1, 30, 64), h = PH * H, x = i ? W * (1 - PX) : W * PX, y = P.y * H, s = i ? -1 : 1;
-  const cx = i ? x : x - w, eye = w * .15, my = y + h * .14, open = P.mouth;
-  g.fillStyle = 'rgba(27,16,51,.35)'; pill(cx + 4, y - h / 2 + 7, w, h, w * .48);
-  g.fillStyle = SKIN[i]; pill(cx, y - h / 2, w, h, w * .48);
-  const fx = cx + w / 2 + s * w * .06;
+// Couleur éclaircie (k > 0) ou assombrie (k < 0).
+const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
+const oval = (x, y, rx, ry, c, a = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a, 0, 7); g.fill(); };
+const PASTE = ['#ff9f82', '#8fadff'], WOOL = '#ff5fa2';
+// Un chanteur à plat, centré en (x, y). Sa hauteur h est exactement celle qui renvoie la balle.
+function drawSinger(i, x, y, w, h, { open = 0, look = [0, 0], shut = false, sad = false, tilt = 0, cheer = 0, dark = 0 } = {}) {
+  const night = c => dark ? shade(c, -dark) : c, skin = night(PASTE[i]), hand = night(i ? '#6c8df6' : '#f47c5d'), stroke = (c, k, path) => { g.strokeStyle = c; g.lineWidth = Math.max(1.5, w * k); g.lineCap = 'round'; g.beginPath(); path(); g.stroke(); };
+  const body = () => pill(-w / 2, -h / 2, w, h, w / 2);
+  g.save(); g.translate(x, y); g.rotate(tilt);
+  g.fillStyle = 'rgba(27,10,55,.26)'; pill(-w / 2 + w * .13, -h / 2 + w * .16, w, h, w / 2);
+  if (!i) stroke(night('#2a1c4d'), .13, () => g.ellipse(0, -h / 2 + w * .5, w * .57, w * .6, 0, Math.PI, 0));
+  const lift = open * h * .05 + cheer * h * .3;
+  for (const k of [-1, 1]) oval(k * w * .63, h * .13 - lift, w * .15, w * .15, hand);
+  g.fillStyle = skin; body();
+  g.save(); g.beginPath(); g.roundRect ? g.roundRect(-w / 2, -h / 2, w, h, w / 2) : g.rect(-w / 2, -h / 2, w, h); g.clip();
+  oval(-w * .62, 0, w * .32, h * .6, 'rgba(255,255,255,.2)'); g.restore();
+  const fx = look[0] * w * .09, eye = -h * .13, lip = h * .085;
   for (const k of [-1, 1]) {
-    const ex = fx + k * w * .2, ey = y - h * .14;
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey, eye, 0, 7); g.fill();
-    const a = Math.atan2(ball.y * H - ey, ball.x * W - ex);
-    g.fillStyle = INK; g.beginPath(); g.arc(ex + Math.cos(a) * eye * .4, ey + Math.sin(a) * eye * .4, eye * .55, 0, 7); g.fill();
+    const ex = fx + k * w * .21;
+    oval(fx + k * w * .34, h * .015, w * .09, w * .06, i ? 'rgba(255,95,170,.5)' : 'rgba(235,40,70,.4)');
+    if (shut) stroke(INK, .05, () => g.arc(ex, eye, w * .13, .3, 2.84));
+    else { oval(ex, eye, w * .17, w * .2, '#fff'); const px = ex + look[0] * w * .065, py = eye + look[1] * w * .075; oval(px, py, w * .1, w * .12, INK); oval(px - w * .035, py - w * .045, w * .036, w * .036, '#fff'); }
+    const by = eye - w * (.29 + open * .06), sl = sad ? -.055 : -.016; stroke(shade(PASTE[i], -.42), .05, () => { g.moveTo(ex - w * .1, by + k * w * sl); g.lineTo(ex + w * .1, by - k * w * sl); });
   }
-  g.fillStyle = INK; g.beginPath(); g.ellipse(fx, my, w * (.2 + open * .05), 2 + open * h * .15, 0, 0, 7); g.fill();
-  if (open > .3) { g.fillStyle = FIELD[0]; g.beginPath(); g.ellipse(fx, my + open * h * .08, w * .13, open * h * .055, 0, 0, 7); g.fill(); }
+  if (open > .14) {
+    const mw = w * (.17 + open * .06), mh = w * (.05 + open * .24); oval(fx, lip, mw, mh, '#5a0f2e');
+    g.save(); g.beginPath(); g.ellipse(fx, lip, mw, mh, 0, 0, 7); g.clip(); oval(fx, lip + mh * .85, mw * .8, mh * .62, '#ff6b7d'); g.fillStyle = '#fff'; g.fillRect(fx - mw * .6, lip - mh, mw * 1.2, mh * .34); g.restore();
+  } else stroke(INK, .055, () => sad ? g.arc(fx, lip + w * .12, w * .14, Math.PI + .45, -.45) : g.arc(fx, lip - w * .08, w * .15, .45, 2.7));
+  if (i) { // bonnet à pompon
+    const top = -h / 2, cuff = top + w * .22;
+    g.fillStyle = night(WOOL); g.beginPath(); g.moveTo(-w * .5, cuff); g.bezierCurveTo(-w * .5, top - w * .32, w * .5, top - w * .32, w * .5, cuff); g.fill();
+    g.fillStyle = night('#ffd3e8'); pill(-w * .56, cuff - w * .1, w * 1.12, w * .2, w * .1); oval(0, top - w * .25, w * .15, w * .15, night('#ffffff'));
+  } else for (const k of [-1, 1]) { // casque
+    g.fillStyle = night('#e79f00'); pill(k * w * .56 - w * .13, -h / 2 + w * .34, w * .26, w * .46, w * .12); g.fillStyle = night(BALL); pill(k * w * .56 - w * .13, -h / 2 + w * .31, w * .26, w * .44, w * .12);
+  }
+  g.restore();
+}
+function drawBall(x, y, r, stretch = 0, angle = 0, trail = []) {
+  trail.forEach(([a, b], k) => { g.globalAlpha = (k + 1) / trail.length * .4; oval(a, b, r * (k + 3) / 17, r * (k + 3) / 17, '#ffe27a'); }); g.globalAlpha = 1;
+  oval(x + r * .3, y + r * .42, r, r, 'rgba(27,10,55,.28)');
+  g.save(); g.translate(x, y); g.rotate(angle); oval(0, 0, r * (1 + stretch), r * (1 - stretch * .6), '#f0a800'); g.restore();
+  oval(x - r * .06, y - r * .09, r * .88, r * .88, BALL); oval(x - r * .32, y - r * .38, r * .24, r * .17, '#fff6cf', -.6);
+}
+function face(i) {
+  const P = players[i], w = clamp(W * .075, 30, 64), s = i ? 1 : -1, x = W * (.5 + s * (.5 - PX)) + s * w / 2, y = P.y * H;
+  drawSinger(i, x, y, w, PH * H, { open: P.mouth, look: [clamp((ball.x * W - x) / W * 3, -1, 1), clamp((ball.y * H - y) / H * 3, -1, 1)] });
 }
 function ladder(i) {
   const calibrating = mode === 'calib', x0 = i ? W / 2 : 0, low = players[i].low;
@@ -768,7 +800,7 @@ function start3D() {
 }
 function labels() {
   const at = stage3.at, inGame = mode === 'play' || mode === 'pause', tag = (s, x, y, px, max) => { g.lineJoin = 'round'; g.shadowColor = 'rgba(27,10,55,.7)'; g.shadowBlur = 8; g.shadowOffsetY = 4; text(s, x, y, px, '#fff', 'center', max); g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetY = 0; };
-  g.clearRect(0, 0, W, H);
+  g.clearRect(0, 0, W, H); stage3.actors();
   if (mode === 'calib') { const i = cal.p, low = players[i].low; if (low !== null) for (let k = 0; k <= OCT; k++) { const [x, y] = at(i ? 1 - PX : PX, yOf(k / OCT)); text(noteName(low + k), x + (i ? -22 : 22), y - 9, 14, '#fff', i ? 'right' : 'left'); } return; }
   if (side() !== null && !['home', 'online', 'wait'].includes(mode)) { const [x, y] = at(side() ? .73 : .27, .44); tag(T.you, x, y, 20, W * .4); }
   if (inGame && guideOn && target) {
@@ -804,10 +836,7 @@ function draw() {
   }
   if (mode === 'ready' || mode === 'found' || mode === 'wait') return;
   const R = clamp(Math.min(W, H) * .035, 11, 22), bx = ball.x * W, by = ball.y * H;
-  if (!calm) ball.trail.forEach(([x, y], k) => { g.fillStyle = `rgba(255,210,63,${k / 40})`; g.beginPath(); g.arc(x * W, y * H, R * (k + 3) / 17, 0, 7); g.fill(); });
-  g.fillStyle = 'rgba(27,16,51,.35)'; g.beginPath(); g.arc(bx + 3, by + 6, R, 0, 7); g.fill();
-  g.fillStyle = BALL; g.beginPath(); g.arc(bx, by, R, 0, 7); g.fill();
-  g.fillStyle = '#fff3bd'; g.beginPath(); g.arc(bx - R * .3, by - R * .35, R * .28, 0, 7); g.fill();
+  drawBall(bx, by, R, 0, 0, calm ? [] : ball.trail.map(([x, y]) => [x * W, y * H]));
   if (inGame && guideOn && target) {
     const y = yOf(target.t) * H, x = W * (turn ? 1 - PX : PX) + (turn ? -1 : 1) * (clamp(W * .1, 30, 64) * .2 + 26);
     g.fillStyle = BALL; pill(x - 24, y - 15, 48, 30, 15); text(noteName(target.note), x, y + 1, 17, INK);
