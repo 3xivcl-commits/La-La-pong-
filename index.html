@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La La Pong</title>
-<meta name="claude:search" content="La La Pong, jeu de Pong contrôlé par la voix sur téléphone. Chaque joueur calibre son octave, puis monte ou descend en chantant plus aigu ou plus grave. Seul contre un robot, à deux sur un téléphone ou en ligne. Décor 3D façon petit théâtre rouge et bleu, deux personnages dessinés en 2D qui chantent, balle jaune. Voice pitch pong game, 20 langues.">
+<meta name="claude:search" content="La La Pong, jeu de Pong contrôlé par la voix sur téléphone. Chaque joueur calibre son octave, puis monte ou descend en chantant plus aigu ou plus grave. Seul contre un robot, à deux sur un téléphone ou en ligne. Terrain rouge et bleu en 2D, deux personnages dessinés qui chantent, égaliseur animé, balle jaune. Voice pitch pong game, 20 langues.">
 <meta name="apple-mobile-web-app-title" content="La La Pong">
 <meta name="theme-color" content="#1b1033">
 <meta name="mobile-web-app-capable" content="yes">
@@ -56,8 +56,7 @@ fieldset input:checked+span{background:var(--ink);color:#fff}
 #pause::before{content:"";width:14px;height:18px;border:solid #fff;border-width:0 5px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:480px){.card{gap:9px;padding:14px 18px}#home .card{width:min(100%,640px);gap:14px;padding:20px}#home h1{font-size:34px}#online .card{width:min(100%,640px)}.duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#online h2{font-size:20px}#lobby p{order:1}#friend p{font-size:14px;line-height:1.3}#back{min-height:44px}.duo .wide{grid-column:1/-1}.duo{align-items:center}#calib{align-items:safe center}button.main,a.main{min-height:50px;font-size:20px}#calib .card{width:min(56%,400px)}#menu .card{width:min(100%,480px)}}
-/* Direction artistique 3D : boutons et cartes épais, comme moulés */
-body{background:linear-gradient(90deg,#ff5238 50%,#3552f2 50%)}
+/* Direction artistique : boutons et cartes épais, comme moulés */
 .card{border-radius:32px;background:linear-gradient(#fff,#f6f0ff);box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 #ddd0f0,0 9px 0 #b9a6d8,0 26px 34px rgba(27,10,55,.38)}
 button,select,.main,fieldset span{transition:transform .08s,box-shadow .08s}
 .card button:not(.main),.gear,select{background:linear-gradient(#f6f1ff,#e6dcf6);box-shadow:inset 0 2px 0 #fff,0 4px 0 #c3b3de}
@@ -81,7 +80,6 @@ fieldset span{background:linear-gradient(#f6f1ff,#e6dcf6);box-shadow:inset 0 2px
 </style>
 </head>
 <body>
-<canvas id="gl" aria-hidden="true"></canvas>
 <canvas id="cv" aria-label="Pong"></canvas>
 <button id="pause" aria-label="Pause" hidden></button>
 <div id="live" class="sr" aria-live="polite"></div>
@@ -730,7 +728,7 @@ function resume(remote) { if (mode !== 'pause') return; mode = 'play'; show(); i
 const cv = $('cv'), g = cv.getContext('2d'); let W = 0, H = 0; const dim = [0, 0];
 function size() {
   const k = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
-  cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); stage3?.layout();
+  cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
 }
 const font = px => `400 ${px}px "Lilita One",Rubik,sans-serif`;
 function text(s, x, y, px, color, align = 'center', max = 1e4) { g.font = font(px); g.font = font(px * Math.min(1, max / g.measureText(s).width)); g.direction = lang === 'ar' ? 'rtl' : 'ltr'; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); }
@@ -778,9 +776,44 @@ function drawBall(x, y, r, stretch = 0, angle = 0, trail = []) {
   g.save(); g.translate(x, y); g.rotate(angle); oval(0, 0, r * (1 + stretch), r * (1 - stretch * .6), '#f0a800'); g.restore();
   oval(x - r * .06, y - r * .09, r * .88, r * .88, BALL); oval(x - r * .32, y - r * .38, r * .24, r * .17, '#fff6cf', -.6);
 }
-function face(i) {
-  const P = players[i], w = clamp(W * .075, 30, 64), s = i ? 1 : -1, x = W * (.5 + s * (.5 - PX)) + s * w / 2, y = P.y * H;
-  drawSinger(i, x, y, w, PH * H, { open: P.mouth, look: [clamp((ball.x * W - x) / W * 3, -1, 1), clamp((ball.y * H - y) / H * 3, -1, 1)] });
+const ballR = () => clamp(Math.min(W, H) * .035, 11, 22), posing = () => mode === 'home' || mode === 'online' || mode === 'wait';
+const act = { turn: 0, total: 0, mode: '', hit: [-1e9, -1e9], level: 0 }; // petites réactions des personnages
+function watchGame(now) {
+  const total = players[0].score + players[1].score;
+  if (mode === 'play' && act.mode === 'play' && turn !== act.turn && total === act.total && serve <= 0) act.hit[act.turn] = now;
+  Object.assign(act, { turn, total, mode });
+  const live = mode === 'play' || mode === 'calib' ? Math.max(players[0].mouth, players[1].mouth) : posing() ? .55 : .15;
+  act.level += (live - act.level) * .12;
+}
+const blinks = (i, now) => (now / 1000 + i * 1.7) % 3.6 < .13;
+function face(i, now) {
+  const P = players[i], s = i ? 1 : -1, touch = W * (.475 - PX) + ballR(), w = Math.min(clamp(W * .13, 30, 64), W / 2 - touch - 3); // la balle s'arrête au bord du corps
+  const hit = Math.max(0, 1 - (now - act.hit[i]) / 220), sq = Math.sin(hit * Math.PI) * .18, over = mode === 'over', won = over && P.score > players[1 - i].score;
+  const x = W / 2 + s * (touch + w / 2 + sq * w * .5), y = P.y * H - (won && !calm ? Math.abs(Math.sin(now / 150)) * H * .05 : 0);
+  const look = mode === 'calib' ? [0, 0] : [clamp((ball.x * W - x) / W * 3, -1, 1), clamp((ball.y * H - y) / H * 3, -1, 1)];
+  drawSinger(i, x, y, w * (1 - sq), PH * H, { open: won ? .8 : P.mouth, look, shut: blinks(i, now), sad: over && !won, cheer: won ? 1 : 0 });
+}
+// Accueil : les deux chanteurs occupent la place libre entre le titre et les boutons.
+let room = null, roomAt = 0;
+function freeRoom(now) {
+  if (room && now - roomAt < 250) return room; roomAt = now;
+  const box = q => document.querySelector(q)?.getBoundingClientRect(), id = ['home', 'local', 'settings', 'online'].find(k => !$(k).hidden);
+  if (W > H) { const edge = id === 'home' ? W * .48 : id ? box('#' + id + ' .card').left : 0; return room = { x: 0, w: edge, y: H * .06, h: H * .84 }; }
+  const top = id === 'home' ? box('#home h1').bottom + 6 : 10, bottom = id === 'home' ? box('#home .foot').top - 14 : id ? box('#' + id + ' .card').top - 14 : 0;
+  return room = { x: 0, w: W, y: top, h: bottom - top };
+}
+function poseTogether(now) {
+  const a = freeRoom(now), h = Math.min(a.h / 1.5, a.w * .6), w = h * .43, t = calm ? 0 : now / 1000; if (h < 70) return;
+  const cx = a.x + a.w / 2, base = a.y + a.h - h / 2 - 8, R = h * .085;
+  for (const i of [0, 1]) drawSinger(i, cx + (i ? 1 : -1) * w * .82, base - Math.abs(Math.sin(t * 3 + i * 1.3)) * h * .04, w, h, { open: calm ? 0 : Math.max(0, Math.sin(t * 3 + i * 2.6)) * .85, look: [i ? -.35 : .35, -.35], shut: blinks(i, now), tilt: Math.sin(t * 1.7 + i * 2) * .05 });
+  const p = calm ? .5 : (t * .55) % 2, u = p < 1 ? p : 2 - p; drawBall(cx + (u * 2 - 1) * w * .82, base - h * .5 - w * .42 - R - Math.sin((p % 1) * Math.PI) * h * .12, R);
+}
+// Fond : couleur pleine, barres d'égaliseur qui dansent avec la voix.
+function backdrop(i, x, w, now) {
+  g.fillStyle = FIELD[i]; g.fillRect(x, 0, w, H);
+  const n = Math.max(3, Math.round(w / 62)), step = w / n, live = posing() || mode === 'calib' || i === turn ? act.level : .1;
+  g.fillStyle = 'rgba(255,255,255,.13)';
+  for (let k = 0; k < n; k++) { const p = calm ? .5 : .5 + .5 * Math.sin(now / 1000 * (2.6 + k % 4 * .7) + k * 2.1 + i), h = H * (.05 + (k % 2) * .03 + p * (.05 + live * .2)); pill(x + step * (k + .14), H - h, step * .72, h + 40, Math.min(16, step * .3)); }
 }
 function ladder(i) {
   const calibrating = mode === 'calib', x0 = i ? W / 2 : 0, low = players[i].low;
@@ -792,54 +825,36 @@ function ladder(i) {
     if (calibrating && low !== null) text(noteName(low + k), i ? W - W * PX - 14 : W * PX + 14, y - 9, 14, '#fff', i ? 'right' : 'left');
   }
 }
-let view = 'loading', stage3 = null;
-// La 3D arrive après la page : les boutons marchent tout de suite, et sans WebGL on garde le dessin à plat.
-function start3D() {
-  try { stage3 = makeScene($('gl')); stage3.layout(); view = '3d'; $('gl').addEventListener('webglcontextlost', () => { view = 'flat'; $('gl').hidden = true; }); }
-  catch (e) { console.warn(e); view = 'flat'; $('gl').hidden = true; }
-}
-function labels() {
-  const at = stage3.at, inGame = mode === 'play' || mode === 'pause', tag = (s, x, y, px, max) => { g.lineJoin = 'round'; g.shadowColor = 'rgba(27,10,55,.7)'; g.shadowBlur = 8; g.shadowOffsetY = 4; text(s, x, y, px, '#fff', 'center', max); g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetY = 0; };
-  g.clearRect(0, 0, W, H); stage3.actors();
-  if (mode === 'calib') { const i = cal.p, low = players[i].low; if (low !== null) for (let k = 0; k <= OCT; k++) { const [x, y] = at(i ? 1 - PX : PX, yOf(k / OCT)); text(noteName(low + k), x + (i ? -22 : 22), y - 9, 14, '#fff', i ? 'right' : 'left'); } return; }
-  if (side() !== null && !['home', 'online', 'wait'].includes(mode)) { const [x, y] = at(side() ? .73 : .27, .44); tag(T.you, x, y, 20, W * .4); }
-  if (inGame && guideOn && target) {
-    const [x0, y] = at(turn ? 1 - PX : PX, yOf(target.t)), x = x0 + (turn ? -1 : 1) * 40;
-    g.fillStyle = '#c47f00'; pill(x - 27, y - 13, 54, 34, 16); g.fillStyle = BALL; pill(x - 27, y - 18, 54, 34, 16); g.fillStyle = 'rgba(255,255,255,.55)'; pill(x - 18, y - 15, 36, 4, 2); text(noteName(target.note), x, y + 1, 18, INK);
-  }
-  const listening = guideOn && performance.now() < muteUntil;
-  if (mode === 'play' && (serve > 0 || mine() && (listening || silent > .5))) {
-    const px = clamp(W * .065, 22, 44), [x, y] = at(turn ? .71 : .29, .74);
-    tag(serve > 0 ? NAMES[turn] : listening ? T.listen : T.sing, x, y, px, W * .38);
-    if (serve > 0 && mine()) tag(listening ? T.listen : T.sing, x, y + px * 1.05, px, W * .38);
-  }
-}
 function draw() {
-  if (view === '3d') { if (stage3.draw(performance.now())) { labels(); return; } view = 'flat'; $('gl').hidden = true; }
-  if (view === 'loading' && mode === 'home') { g.clearRect(0, 0, W, H); return; }
+  const now = performance.now(); watchGame(now);
   const solo = mode === 'calib' ? cal.p : -1;
   for (const i of [0, 1]) {
     if (solo >= 0 && solo !== i) continue;
-    g.fillStyle = FIELD[i]; solo >= 0 ? g.fillRect(0, 0, W, H) : g.fillRect(i ? W / 2 : 0, 0, W / 2 + 1, H);
+    solo >= 0 ? backdrop(i, 0, W, now) : backdrop(i, i ? W / 2 : 0, W / 2 + 1, now);
   }
-  if (solo >= 0) { ladder(solo); face(solo); return; }
+  if (solo >= 0) { ladder(solo); face(solo, now); return; }
+  if (posing()) { dim.fill(0); poseTogether(now); return; }
   const inGame = mode === 'play' || mode === 'pause';
   for (const i of [0, 1]) if (inGame && i === turn) ladder(i);
   g.fillStyle = 'rgba(255,255,255,.75)';
   for (let y = 0; y < H; y += 28) g.fillRect(W / 2 - 2, y + 7, 4, 14);
   if (side() !== null) text(T.you, W * (side() ? .68 : .32), H * .15 + Math.min(H * .2, W * .22) * .72, 18, '#fff');
-  if (mode !== 'home' && mode !== 'online') for (const i of [0, 1]) text(players[i].score, W * (i ? .68 : .32), H * .15, Math.min(H * .2, W * .22), 'rgba(255,255,255,.92)');
+  for (const i of [0, 1]) { // score en relief
+    const x = W * (i ? .68 : .32), px = Math.min(H * .2, W * .22), deep = Math.round(px * .07);
+    for (let k = deep; k > 0; k--) text(players[i].score, x, H * .15 + k, px, i ? '#1a2799' : '#b02413');
+    text(players[i].score, x, H * .15, px, '#fff');
+  }
   for (const i of [0, 1]) {
     dim[i] += ((inGame && i !== turn ? .5 : 0) - dim[i]) * .14;
     g.fillStyle = `rgba(27,16,51,${dim[i]})`; g.fillRect(i ? W / 2 : 0, 0, W / 2, H);
-    face(i);
+    face(i, now);
   }
-  if (mode === 'ready' || mode === 'found' || mode === 'wait') return;
-  const R = clamp(Math.min(W, H) * .035, 11, 22), bx = ball.x * W, by = ball.y * H;
+  if (!inGame) return;
+  const R = ballR(), bx = ball.x * W, by = ball.y * H;
   drawBall(bx, by, R, 0, 0, calm ? [] : ball.trail.map(([x, y]) => [x * W, y * H]));
   if (inGame && guideOn && target) {
-    const y = yOf(target.t) * H, x = W * (turn ? 1 - PX : PX) + (turn ? -1 : 1) * (clamp(W * .1, 30, 64) * .2 + 26);
-    g.fillStyle = BALL; pill(x - 24, y - 15, 48, 30, 15); text(noteName(target.note), x, y + 1, 17, INK);
+    const y = yOf(target.t) * H, x = W * (turn ? 1 - PX : PX) + (turn ? -1 : 1) * 42;
+    g.fillStyle = '#c47f00'; pill(x - 27, y - 12, 54, 34, 16); g.fillStyle = BALL; pill(x - 27, y - 17, 54, 34, 16); g.fillStyle = 'rgba(255,255,255,.55)'; pill(x - 17, y - 14, 34, 4, 2); text(noteName(target.note), x, y + 1, 18, INK);
   }
   const listening = guideOn && performance.now() < muteUntil;
   if (mode === 'play' && (serve > 0 || mine() && (listening || silent > .5))) {
@@ -852,6 +867,7 @@ function draw() {
 /* ---------- Boucle ---------- */
 let prev = performance.now();
 function frame(now) {
+  requestAnimationFrame(frame); // en premier : une erreur de dessin ne doit jamais figer le jeu
   const dt = clamp((now - prev) / 1000, 0, .04); prev = now;
   listen(now);
   if (mode === 'calib') calibTick(dt, now); else if (mode === 'play') playTick(dt, now); else if (mode === 'home' || mode === 'online') demo(dt, now);
@@ -860,7 +876,7 @@ function frame(now) {
     const bot = solo && i === 1 && turn === 1 && mode === 'play' && serve <= 0 && robot.wait <= 0;
     players[i].mouth += ((bot ? .6 : sings ? voice.level : online() && i !== net.me && mode === 'play' ? net.remote.mouth : 0) - players[i].mouth) * .35;
   }
-  draw(); requestAnimationFrame(frame);
+  draw();
 }
 
 async function startLocal(alone) {
@@ -915,7 +931,6 @@ size(); setLang(lang); showGuide(); home();
 // La page Claude interdit les liaisons directes : le bouton y mène à la version web.
 if (window.claude && !location.hostname.endsWith('github.io')) { $('toOnline').hidden = true; $('webOnline').hidden = false; } else { fromHash(); addEventListener('hashchange', fromHash); }
 requestAnimationFrame(frame);
-for (const [src, then] of [['three.min.js', null], ['scene.js', start3D]]) { const e = document.createElement('script'); e.src = src; e.async = false; e.onload = then; e.onerror = () => { view = 'flat'; }; document.head.append(e); }
 </script>
 </body>
 </html>

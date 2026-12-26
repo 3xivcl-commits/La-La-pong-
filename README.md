@@ -31,9 +31,3 @@ Tout est dans `index.html` (plus `peerjs.min.js`, chargé seulement en ligne), s
 puis http://localhost:8000. Sur téléphone, hébergez le fichier en https (GitHub Pages, Netlify…).
 
 L'audio est analysé dans le navigateur ; rien n'est enregistré ni envoyé.
-
-## Décor 3D
-
-`scene.js` dessine le théâtre avec three.js, sans toucher aux règles. Les personnages et la balle sont dessinés à plat par-dessus (`drawSinger`, `drawBall` dans `index.html`) : pas de déformation, la hauteur à l'écran reste celle du jeu. Si la 3D n'est pas disponible, le jeu revient au dessin à plat. Sur un téléphone lent, la définition puis les ombres baissent d'elles-mêmes.
-
-`three.min.js` est three.js 0.188.0 (licence MIT) réduit aux classes utilisées avec esbuild (`--bundle --minify --format=iife --global-name=THREE`) ; la liste des classes est celle des `T3.*` de `scene.js`.
