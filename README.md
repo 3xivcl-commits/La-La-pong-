@@ -1,21 +1,6 @@
-# La La Party
+# La La Pong
 
-Six mini-jeux contrôlés par la voix, sur téléphone. Chacun utilise la voix autrement :
-
-| Jeu | La voix sert à |
-|---|---|
-| **La La Pong** | bouger la raquette avec la hauteur, seul, à deux ou en ligne |
-| **La La Fly** | voler dans des anneaux qui dessinent un air connu |
-| **La La Dragon** | avancer en chantant, se taire quand le dragon ouvre l'œil |
-| **La La Hop** | sauter au son, plus haut si le son dure |
-| **La La Zen** | tenir une note stable pour rester sur le fil |
-| **La La Echo** | répéter une mélodie de plus en plus longue |
-
-**À plusieurs** : le mode soirée enchaîne les cinq jeux solo pour 2 à 6 joueurs sur le même téléphone (chacun garde son calibrage), et chaque jeu a aussi « Jouer à plusieurs ». « Défier un ami » partage un lien `#duel-<jeu>-<graine>-<score>` : le hasard vient de la graine, donc le parcours est identique.
-
-**Défi du jour** : jeu, règle spéciale et parcours tirés de la date (`dailyInfo`), trois essais, trois étoiles (`STARS`), série de jours gardée sur le téléphone. Lien direct : `#defi`.
-
-`games.js` contient les cinq jeux solo et le menu, `games-lang.js` leurs textes ; La La Pong et la détection de la voix sont dans `index.html`. La suite décrit La La Pong.
+Pong contrôlé à la voix, seul contre un robot, à deux sur un téléphone ou en ligne : plus aigu, la raquette monte ; plus grave, elle descend.
 
 ## Règles
 
@@ -39,10 +24,16 @@ Les téléphones se relient directement en WebRTC via [PeerJS](https://peerjs.co
 
 ## Lancer
 
-Aucune compilation. `peerjs.min.js` n'est chargé que pour jouer en ligne. Le micro exige `https` (ou `localhost`) :
+Tout est dans `index.html` (plus `peerjs.min.js`, chargé seulement en ligne), sans compilation. Le micro exige `https` (ou `localhost`) :
 
     python3 -m http.server 8000
 
 puis http://localhost:8000. Sur téléphone, hébergez le fichier en https (GitHub Pages, Netlify…).
 
 L'audio est analysé dans le navigateur ; rien n'est enregistré ni envoyé.
+
+## Décor 3D
+
+`scene.js` dessine le théâtre, les personnages et la balle avec three.js, sans toucher aux règles : la hauteur à l'écran reste celle du jeu. Si la 3D n'est pas disponible, le jeu revient au dessin à plat. Sur un téléphone lent, la définition puis les ombres baissent d'elles-mêmes.
+
+`three.min.js` est three.js 0.188.0 (licence MIT) réduit aux classes utilisées avec esbuild (`--bundle --minify --format=iife --global-name=THREE`) ; la liste des classes est celle des `T3.*` de `scene.js`.
